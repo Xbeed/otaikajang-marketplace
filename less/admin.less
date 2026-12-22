@@ -1,0 +1,156 @@
+// Otaikajang Marketplace - admin styles
+
+@mp-admin-accent: #2f9e44;
+
+.MarketplaceAdminDashboard {
+  margin: 20px 0 30px;
+
+  &-header {
+    margin-bottom: 16px;
+
+    h2 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .helpText {
+      margin: 0;
+    }
+  }
+
+  &-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+    gap: 18px;
+  }
+}
+
+.MarketplaceStat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  background: var(--control-bg);
+  border-radius: 8px;
+
+  &-value {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &-label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-color);
+  }
+}
+
+.MarketplaceAdminPanel {
+  padding: 16px;
+  background: var(--body-bg);
+  border: 1px solid var(--control-bg);
+  border-radius: 10px;
+  min-width: 0;
+
+  h3 {
+    margin: 0 0 12px;
+    font-size: 16px;
+  }
+}
+
+.MarketplaceAdminTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+
+  th,
+  td {
+    padding: 8px 6px;
+    text-align: left;
+    border-bottom: 1px solid var(--control-bg);
+    vertical-align: middle;
+  }
+
+  th {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted-color);
+  }
+
+  tr:last-child td {
+    border-bottom: none;
+  }
+}
+
+.MarketplaceDashboardPage-content {
+  .ExtensionPage-settings {
+    margin-top: 10px;
+  }
+}
+
+.Marketplace-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--control-bg);
+  color: var(--muted-color);
+
+  &--active,
+  &--completed {
+    background: fade(@mp-admin-accent, 16%);
+    color: darken(@mp-admin-accent, 8%);
+  }
+
+  &--draft,
+  &--pending {
+    background: fade(#f59f00, 18%);
+    color: #ad6b00;
+  }
+
+  &--sold,
+  &--processing {
+    background: fade(#1c7ed6, 16%);
+    color: #155fa0;
+  }
+}
+
+[data-theme^=dark] {
+  .MarketplaceAdminPanel {
+    background: var(--control-bg);
+    border-color: var(--control-bg);
+  }
+
+  .MarketplaceStat {
+    background: var(--body-bg);
+  }
+
+  .Marketplace-badge--active,
+  .Marketplace-badge--completed {
+    color: #8ce99a;
+  }
+
+  .Marketplace-badge--sold,
+  .Marketplace-badge--processing {
+    color: #74c0fc;
+  }
+
+  .Marketplace-badge--draft,
+  .Marketplace-badge--pending {
+    color: #ffd43b;
+  }
+}

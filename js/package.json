@@ -1,0 +1,17 @@
+{
+  "private": true,
+  "name": "@otaikajang/marketplace",
+  "version": "0.0.0",
+  "type": "module",
+  "devDependencies": {
+    "flarum-webpack-config": "^3.1.0",
+    "prettier": "^3.9.10",
+    "typescript": "^5.9.3",
+    "webpack": "^5.104.1",
+    "webpack-cli": "^7.2.3"
+  },
+  "scripts": {
+    "dev": "webpack --mode development --watch",
+    "build": "webpack --mode production"
+  }
+}

@@ -1,0 +1,529 @@
+// Otaikajang Marketplace - forum styles
+
+@mp-accent: #2f9e44;
+@mp-accent-dark: #1e7a32;
+
+.MarketplaceHero {
+  padding: 36px 0 28px;
+  background: linear-gradient(135deg, fade(@mp-accent, 14%), fade(@mp-accent, 3%));
+  border-bottom: 1px solid var(--control-bg);
+
+  &-title {
+    margin: 0 0 6px;
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-color);
+  }
+
+  &-subtitle {
+    margin: 0;
+    color: var(--muted-color);
+    font-size: 15px;
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+}
+
+.MarketplaceGrid {
+  width: 100%;
+}
+
+.Marketplace-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.Marketplace-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--body-bg);
+  border: 1px solid var(--control-bg);
+  border-radius: 10px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+
+  &:hover {
+    border-color: fade(@mp-accent, 55%);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+  }
+
+  &-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  &-title {
+    margin: 0;
+    font-size: 17px;
+    line-height: 1.35;
+
+    a {
+      color: var(--text-color);
+      text-decoration: none;
+
+      &:hover {
+        color: @mp-accent;
+      }
+    }
+  }
+
+  &-description {
+    margin: 0;
+    flex: 1;
+    color: var(--muted-color);
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+  }
+
+  &-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  &-price {
+    color: @mp-accent;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  &-seller {
+    color: var(--muted-color);
+    font-size: 12px;
+  }
+
+  &-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.Marketplace-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  background: var(--control-bg);
+  color: var(--muted-color);
+
+  &--active,
+  &--completed {
+    background: fade(@mp-accent, 16%);
+    color: @mp-accent-dark;
+  }
+
+  &--draft,
+  &--pending {
+    background: fade(#f59f00, 18%);
+    color: #ad6b00;
+  }
+
+  &--archived,
+  &--cancelled,
+  &--refunded {
+    background: var(--control-bg);
+    color: var(--muted-color);
+  }
+
+  &--sold,
+  &--processing {
+    background: fade(#1c7ed6, 16%);
+    color: #155fa0;
+  }
+
+  &--type {
+    background: transparent;
+    border: 1px solid var(--control-bg);
+  }
+}
+
+.MarketplacePagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 16px;
+  border-top: 1px solid var(--control-bg);
+
+  &-summary {
+    color: var(--muted-color);
+    font-size: 13px;
+  }
+}
+
+// Listing detail
+.MarketplaceListing {
+  width: 100%;
+
+  &-back {
+    margin-bottom: 12px;
+  }
+
+  &-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 24px;
+    align-items: start;
+  }
+
+  &-header {
+    margin-bottom: 16px;
+  }
+
+  &-titleRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  &-title {
+    margin: 0;
+    font-size: 26px;
+    line-height: 1.25;
+  }
+
+  &-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 10px;
+    color: var(--muted-color);
+    font-size: 13px;
+  }
+
+  &-price {
+    color: @mp-accent;
+    font-weight: 700;
+    font-size: 16px;
+  }
+
+  &-section {
+    margin-top: 22px;
+    padding-top: 16px;
+    border-top: 1px solid var(--control-bg);
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+  }
+
+  &-description {
+    margin: 0;
+    line-height: 1.65;
+    white-space: pre-wrap;
+  }
+
+  &-details {
+    display: grid;
+    grid-template-columns: max-content 1fr;
+    gap: 6px 16px;
+    margin: 0;
+    font-size: 13px;
+
+    dt {
+      color: var(--muted-color);
+    }
+
+    dd {
+      margin: 0;
+    }
+  }
+
+  &-files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--control-bg);
+      font-size: 13px;
+
+      &:last-child {
+        border-bottom: none;
+      }
+    }
+  }
+
+  &-fileSize {
+    color: var(--muted-color);
+  }
+
+  &-ownerActions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  &-deleteConfirm {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 10px;
+    border: 1px solid fade(#e03131, 40%);
+    border-radius: 8px;
+    font-size: 13px;
+  }
+}
+
+.MarketplacePurchase {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  background: var(--body-bg);
+  border: 1px solid var(--control-bg);
+  border-radius: 10px;
+
+  h2 {
+    margin: 0;
+    font-size: 17px;
+  }
+
+  &-price {
+    margin: 0;
+    color: @mp-accent;
+    font-size: 22px;
+    font-weight: 700;
+  }
+
+  &-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted-color);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+}
+
+// Dashboard
+.MarketplaceDashboard {
+  width: 100%;
+
+  &-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  &-title {
+    margin: 0 0 4px;
+    font-size: 24px;
+  }
+
+  &-section {
+    margin-top: 26px;
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+    }
+  }
+}
+
+.MarketplaceOrders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.MarketplaceOrder {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--body-bg);
+  border: 1px solid var(--control-bg);
+  border-radius: 10px;
+
+  &-main {
+    flex: 1 1 320px;
+    min-width: 0;
+  }
+
+  &-title {
+    margin: 0 0 6px;
+    font-size: 16px;
+
+    a {
+      color: var(--text-color);
+    }
+  }
+
+  &-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    color: var(--muted-color);
+    font-size: 13px;
+  }
+
+  &-downloads {
+    margin-top: 12px;
+    padding-top: 10px;
+    border-top: 1px solid var(--control-bg);
+    font-size: 13px;
+
+    strong {
+      display: block;
+      margin-bottom: 6px;
+    }
+  }
+
+  &-downloadList {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    li {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+  }
+
+  &-actions {
+    display: flex;
+    align-items: center;
+  }
+}
+
+// Forms
+.MarketplaceFormPage {
+  width: 100%;
+
+  &-title {
+    margin: 0 0 16px;
+    font-size: 24px;
+  }
+
+  &-body {
+    max-width: 680px;
+  }
+
+  &-guest,
+  &-error,
+  &-body {
+    width: 100%;
+  }
+}
+
+.MarketplaceForm {
+  padding: 18px;
+  background: var(--body-bg);
+  border: 1px solid var(--control-bg);
+  border-radius: 10px;
+
+  .Form-group {
+    margin-bottom: 16px;
+  }
+
+  textarea.FormControl {
+    min-height: 110px;
+    resize: vertical;
+  }
+
+  &-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+}
+
+.MarketplaceListing-error,
+.MarketplaceFormPage-guest,
+.MarketplaceFormPage-error,
+.MarketplaceDashboard-guest {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .MarketplaceListing-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .MarketplacePurchase {
+    position: static;
+  }
+}
+
+// Dark theme refinements
+[data-theme^=dark] {
+  .MarketplaceHero {
+    background: linear-gradient(135deg, fade(@mp-accent, 18%), fade(@mp-accent, 2%));
+  }
+
+  .Marketplace-card,
+  .MarketplacePurchase,
+  .MarketplaceOrder,
+  .MarketplaceForm {
+    background: var(--control-bg);
+    border-color: var(--control-bg);
+  }
+
+  .Marketplace-badge--active,
+  .Marketplace-badge--completed {
+    color: #8ce99a;
+  }
+
+  .Marketplace-badge--sold,
+  .Marketplace-badge--processing {
+    color: #74c0fc;
+  }
+
+  .Marketplace-badge--draft,
+  .Marketplace-badge--pending {
+    color: #ffd43b;
+  }
+
+  .Marketplace-card-price,
+  .MarketplaceListing-price,
+  .MarketplacePurchase-price {
+    color: #8ce99a;
+  }
+}

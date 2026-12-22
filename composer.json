@@ -1,0 +1,41 @@
+{
+    "name": "otaikajang/flarum-marketplace",
+    "description": "Flarum Marketplace extension for Otaikajang",
+    "type": "flarum-extension",
+    "keywords": ["flarum", "marketplace", "otaikajang"],
+    "license": "MIT",
+    "support": {
+        "issues": "https://github.com/otaikajang/flarum-marketplace/issues",
+        "source": "https://github.com/otaikajang/flarum-marketplace"
+    },
+    "require": {
+        "flarum/core": "^2.0",
+        "php": "^8.3"
+    },
+    "autoload": {
+        "psr-4": {
+            "Otaikajang\\Marketplace\\": "src/"
+        }
+    },
+    "extra": {
+        "flarum-extension": {
+            "title": "Marketplace",
+            "description": "A marketplace extension for Otaikajang",
+            "category": "Other"
+        },
+        "database-support": {
+            "mysql": "true",
+            "mariadb": "true",
+            "pgsql": "true",
+            "sqlite": "true"
+        }
+    },
+    "scripts": {
+        "post-autoload-dump": [
+            "@php flarum cache:clear --force"
+        ],
+        "migrate": "php flarum migrate",
+        "clear-cache": "php flarum cache:clear --force",
+        "assets": "php flarum assets:publish"
+    }
+}

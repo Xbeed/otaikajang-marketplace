@@ -1,0 +1,168 @@
+otaikajang-marketplace:
+  forum:
+    nav:
+      marketplace_link: Marketplace
+    index:
+      title: Marketplace
+      subtitle: Browse items listed by the community.
+      sell_button: Sell an item
+      dashboard_button: My dashboard
+      loading: Loading listings...
+      empty: No listings have been published yet.
+      load_error: Unable to load listings right now.
+      previous: Previous
+      next: Next
+      page_summary: Page {page} of {total}
+      listing_by: Listed by {username}
+      view_button: View details
+      price_free: Free
+      badge_draft: Draft
+      badge_active: Active
+      badge_archived: Archived
+      badge_sold: Sold
+      type_digital: Digital
+      type_physical: Physical
+      type_service: Service
+      type_subscription: Subscription
+    listing:
+      loading: Loading listing...
+      load_error: Listing not found or unavailable.
+      back_to_marketplace: Back to marketplace
+      edit_button: Edit listing
+      delete_button: Delete listing
+      deleting: Deleting...
+      delete_confirm: Delete this listing?
+      description_label: Description
+      details_label: Details
+      type_label: Type
+      status_label: Status
+      seller_label: Seller
+      listed_label: Listed
+      files_label: Included files
+      no_files: No files attached.
+      purchase_title: Purchase
+      payment_method_label: Payment method
+      pay_toyyibpay: ToyyibPay (sandbox)
+      pay_chip: CHIP (sandbox)
+      buy_button: Buy now
+      buying: Starting payment...
+      login_to_buy: Log in to purchase
+      purchased_notice: You have purchased this listing.
+      go_to_downloads: Go to your downloads
+      owner_notice: This is your listing.
+      purchase_success: Order created. Complete the sandbox payment from your dashboard.
+      purchase_error: Unable to start the purchase.
+      deleted_success: Listing deleted.
+    form:
+      create_title: Sell an item
+      edit_title: Edit listing
+      title_label: Title
+      title_placeholder: What are you selling?
+      description_label: Description
+      description_placeholder: Describe your item in detail.
+      price_label: Price
+      type_label: Type
+      status_label: Status
+      type_digital: Digital
+      type_physical: Physical
+      type_service: Service
+      type_subscription: Subscription
+      status_draft: Draft
+      status_active: Active
+      status_archived: Archived
+      status_sold: Sold
+      submit_create: Publish listing
+      submit_edit: Save changes
+      saving: Saving...
+      cancel: Cancel
+      login_required: You need to log in to sell an item.
+      login_button: Log in
+      load_error: Unable to load this listing.
+      permission_denied: You do not have permission to edit this listing.
+      validation_required: Please fill in all required fields with valid values.
+    dashboard:
+      title: My dashboard
+      subtitle: Manage your listings, orders and downloads.
+      sell_button: Sell an item
+      login_required: Log in to view your dashboard.
+      login_button: Log in
+      loading: Loading dashboard...
+      load_error: Unable to load your dashboard.
+      listings_title: My listings
+      listings_empty: You have not listed anything yet.
+      orders_title: My orders
+      orders_empty: You have no orders yet.
+      order_listing_fallback: Listing no longer available
+      order_amount: Amount
+      order_method: Payment method
+      order_status: Status
+      order_date: Date
+      order_status_pending: Pending
+      order_status_processing: Processing
+      order_status_completed: Completed
+      order_status_cancelled: Cancelled
+      order_status_refunded: Refunded
+      sandbox_pay_button: Complete sandbox payment
+      sandbox_paying: Completing payment...
+      sandbox_payment_success: Payment completed. Your downloads are ready.
+      sandbox_payment_error: Unable to complete the sandbox payment.
+      downloads_label: Downloads
+      no_downloads: No files available for this order.
+      download_button: Download
+      preparing_download: Preparing download...
+      download_error: Unable to create a download link.
+  admin:
+    page_title: Marketplace dashboard
+    page_description: Manage marketplace listings, orders, payment sandboxes and private storage.
+    load_error: Unable to load marketplace data.
+    stats:
+      listings: Listings
+      orders: Orders
+      completed_orders: Completed orders
+      revenue: Completed revenue
+    recent_listings: Recent listings
+    recent_orders: Recent orders
+    badges:
+      listing_draft: Draft
+      listing_active: Active
+      listing_archived: Archived
+      listing_sold: Sold
+      order_pending: Pending
+      order_processing: Processing
+      order_completed: Completed
+      order_cancelled: Cancelled
+      order_refunded: Refunded
+    no_listings: No listings yet.
+    no_orders: No orders yet.
+    table:
+      title: Title
+      status: Status
+      price: Price
+      owner: Owner
+      amount: Amount
+      method: Payment method
+      created: Created
+    sections:
+      payments: Payments
+      storage: Private storage
+    settings:
+      toyyibpay_sandbox_label: ToyyibPay sandbox mode
+      toyyibpay_sandbox_help: Simulate ToyyibPay payments without contacting the live gateway.
+      chip_sandbox_label: CHIP sandbox mode
+      chip_sandbox_help: Simulate CHIP payments without contacting the live gateway.
+      toyyibpay_secret_label: ToyyibPay webhook secret
+      toyyibpay_secret_help: HMAC-SHA256 secret used to verify incoming ToyyibPay webhooks.
+      chip_secret_label: CHIP webhook secret
+      chip_secret_help: HMAC-SHA256 secret used to verify incoming CHIP webhooks.
+      currency_label: Store currency
+      currency_help: Currency code shown next to prices.
+      storage_bucket_label: Bucket
+      storage_bucket_help: Name of the private S3 or R2 bucket that stores paid files.
+      storage_endpoint_label: Endpoint
+      storage_endpoint_help: S3-compatible endpoint URL, for example the Cloudflare R2 account endpoint.
+      storage_region_label: Region
+      storage_region_help: Region for signing requests. Use auto for Cloudflare R2.
+      storage_access_key_label: Access key ID
+      storage_access_key_help: Access key for the private bucket.
+      storage_secret_key_label: Secret access key
+      storage_secret_key_help: Secret key for the private bucket. Never share this value.
