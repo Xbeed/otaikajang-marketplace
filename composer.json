@@ -1,6 +1,7 @@
 {
     "name": "otaikajang/flarum-marketplace",
     "description": "Flarum Marketplace extension for Otaikajang",
+    "version": "1.1.0",
     "type": "flarum-extension",
     "keywords": ["flarum", "marketplace", "otaikajang"],
     "license": "MIT",
