@@ -1,5 +1,7 @@
 import app from 'flarum/admin/app';
 import Component from 'flarum/common/Component';
+import Alert from 'flarum/common/components/Alert';
+import Button from 'flarum/common/components/Button';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Placeholder from 'flarum/common/components/Placeholder';
 import extractText from 'flarum/common/utils/extractText';
@@ -45,6 +47,10 @@ export default class MarketplaceAdminDashboard extends Component {
 
     this.loading = true;
     this.error = null;
+    this.savingEnvironment = false;
+    this.environmentError = null;
+    this.environmentSaved = false;
+    this.selectedEnvironment = this.currentEnvironment();
     this.listings = [];
     this.orders = [];
     this.stats = {
@@ -55,6 +61,135 @@ export default class MarketplaceAdminDashboard extends Component {
     };
 
     this.load();
+  }
+
+  currentEnvironment() {
+    return app.data.settings?.marketplace_environment === 'production' ? 'production' : 'sandbox';
+  }
+
+  hasToyyibPayCredentials() {
+    return !!(
+      app.data.settings?.marketplace_toyyibpay_user_secret_key &&
+      app.data.settings?.marketplace_toyyibpay_category_code
+    );
+  }
+
+  async saveEnvironment() {
+    const environment = this.selectedEnvironment;
+
+    if (environment === this.currentEnvironment()) {
+      return;
+    }
+
+    this.savingEnvironment = true;
+    this.environmentError = null;
+    this.environmentSaved = false;
+    m.redraw();
+
+    try {
+      await app.request({
+        method: 'POST',
+        url: apiUrl() + '/settings',
+        body: { marketplace_environment: environment },
+      });
+
+      app.data.settings.marketplace_environment = environment;
+      this.environmentSaved = true;
+    } catch (error) {
+      this.environmentError = error;
+    } finally {
+      this.savingEnvironment = false;
+      m.redraw();
+    }
+  }
+
+  environmentPanel() {
+    const current = this.currentEnvironment();
+    const selected = this.selectedEnvironment;
+    const changed = selected !== current;
+
+    return (
+      <section className="MarketplaceAdminPanel MarketplaceEnvironmentPanel">
+        <div className="MarketplaceEnvironmentPanel-header">
+          <div>
+            <h3>{app.translator.trans('otaikajang-marketplace.admin.environment.title')}</h3>
+            <p className="helpText">{app.translator.trans('otaikajang-marketplace.admin.environment.help')}</p>
+          </div>
+          <span className={`Marketplace-badge Marketplace-badge--${current === 'production' ? 'active' : 'draft'}`}>
+            {app.translator.trans(`otaikajang-marketplace.admin.environment.badge_${current}`)}
+          </span>
+        </div>
+
+        <div className="MarketplaceEnvironmentPanel-options">
+          <label className={`MarketplaceEnvironment-option ${selected === 'sandbox' ? 'is-selected' : ''}`}>
+            <input
+              type="radio"
+              name="marketplace-environment"
+              value="sandbox"
+              checked={selected === 'sandbox'}
+              onchange={() => {
+                this.selectedEnvironment = 'sandbox';
+                this.environmentSaved = false;
+                this.environmentError = null;
+                m.redraw();
+              }}
+            />
+            <span>
+              <strong>{app.translator.trans('otaikajang-marketplace.admin.environment.sandbox_label')}</strong>
+              <small>{app.translator.trans('otaikajang-marketplace.admin.environment.sandbox_help')}</small>
+            </span>
+          </label>
+
+          <label className={`MarketplaceEnvironment-option ${selected === 'production' ? 'is-selected' : ''}`}>
+            <input
+              type="radio"
+              name="marketplace-environment"
+              value="production"
+              checked={selected === 'production'}
+              onchange={() => {
+                this.selectedEnvironment = 'production';
+                this.environmentSaved = false;
+                this.environmentError = null;
+                m.redraw();
+              }}
+            />
+            <span>
+              <strong>{app.translator.trans('otaikajang-marketplace.admin.environment.production_label')}</strong>
+              <small>{app.translator.trans('otaikajang-marketplace.admin.environment.production_help')}</small>
+            </span>
+          </label>
+        </div>
+
+        <div className="MarketplaceEnvironmentPanel-actions">
+          <Button
+            className="Button Button--primary"
+            loading={this.savingEnvironment}
+            disabled={this.savingEnvironment || !changed}
+            onclick={() => this.saveEnvironment()}
+          >
+            {app.translator.trans('otaikajang-marketplace.admin.environment.save_button')}
+          </Button>
+        </div>
+
+        {this.environmentSaved ? (
+          <Alert type="success" dismissible={false}>
+            {app.translator.trans('otaikajang-marketplace.admin.environment.saved')}
+          </Alert>
+        ) : null}
+
+        {this.environmentError ? (
+          <Alert type="error" dismissible={false}>
+            {errorText(this.environmentError)}
+          </Alert>
+        ) : null}
+
+        {current === 'production' && !this.hasToyyibPayCredentials() ? (
+          <Alert type="warning" dismissible={false}>
+            {app.translator.trans('otaikajang-marketplace.admin.environment.missing_credentials')}
+          </Alert>
+        ) : null}
+      </section>
+    );
   }
 
   async load() {
@@ -146,6 +281,8 @@ export default class MarketplaceAdminDashboard extends Component {
           <h2>{app.translator.trans('otaikajang-marketplace.admin.page_title')}</h2>
           <p className="helpText">{app.translator.trans('otaikajang-marketplace.admin.page_description')}</p>
         </div>
+
+        {this.environmentPanel()}
 
         <div className="MarketplaceAdminDashboard-stats">
           <div className="MarketplaceStat" data-stat="listings">

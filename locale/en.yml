@@ -43,6 +43,7 @@ otaikajang-marketplace:
       purchase_title: Purchase
       payment_method_label: Payment method
       pay_toyyibpay: ToyyibPay (sandbox)
+      pay_toyyibpay_production: ToyyibPay
       pay_chip: CHIP (sandbox)
       buy_button: Buy now
       buying: Starting payment...
@@ -51,6 +52,7 @@ otaikajang-marketplace:
       go_to_downloads: Go to your downloads
       owner_notice: This is your listing.
       purchase_success: Order created. Complete the sandbox payment from your dashboard.
+      purchase_success_production: Redirecting you to ToyyibPay to complete your payment...
       purchase_error: Unable to start the purchase.
       deleted_success: Listing deleted.
     form:
@@ -106,6 +108,7 @@ otaikajang-marketplace:
       sandbox_paying: Completing payment...
       sandbox_payment_success: Payment completed. Your downloads are ready.
       sandbox_payment_error: Unable to complete the sandbox payment.
+      gateway_pay_button: Complete payment at ToyyibPay
       downloads_label: Downloads
       no_downloads: No files available for this order.
       download_button: Download
@@ -113,7 +116,19 @@ otaikajang-marketplace:
       download_error: Unable to create a download link.
   admin:
     page_title: Marketplace dashboard
-    page_description: Manage marketplace listings, orders, payment sandboxes and private storage.
+    page_description: Manage marketplace listings, orders, payment environment and private storage.
+    environment:
+      title: Payment environment
+      help: Choose whether ToyyibPay uses simulated sandbox payments or the live gateway. Changes apply to new purchases immediately.
+      badge_sandbox: Sandbox
+      badge_production: Production
+      sandbox_label: Sandbox (simulated)
+      sandbox_help: Create simulated orders with no external gateway or real charges.
+      production_label: Production (live gateway)
+      production_help: Create real bills through ToyyibPay and redirect buyers to the gateway.
+      save_button: Save environment
+      saved: Payment environment updated.
+      missing_credentials: ToyyibPay user secret key or category code is not configured. Add them under Payments in the extension settings below.
     load_error: Unable to load marketplace data.
     stats:
       listings: Listings
@@ -146,10 +161,14 @@ otaikajang-marketplace:
       payments: Payments
       storage: Private storage
     settings:
-      toyyibpay_sandbox_label: ToyyibPay sandbox mode
-      toyyibpay_sandbox_help: Simulate ToyyibPay payments without contacting the live gateway.
+      toyyibpay_secret_key_label: ToyyibPay user secret key
+      toyyibpay_secret_key_help: API user secret key from your ToyyibPay account (or dev.toyyibpay.com when using the dev gateway). Also used to verify callback hashes.
+      toyyibpay_category_label: ToyyibPay category code
+      toyyibpay_category_help: Category code that belongs to the account owning the user secret key.
+      toyyibpay_dev_gateway_label: Use ToyyibPay dev (test) gateway
+      toyyibpay_dev_gateway_help: Send bills to dev.toyyibpay.com instead of toyyibpay.com. Use dev.toyyibpay.com credentials with this enabled.
       chip_sandbox_label: CHIP sandbox mode
-      chip_sandbox_help: Simulate CHIP payments without contacting the live gateway.
+      chip_sandbox_help: Simulate CHIP payments without contacting a live gateway.
       toyyibpay_secret_label: ToyyibPay webhook secret
       toyyibpay_secret_help: HMAC-SHA256 secret used to verify incoming ToyyibPay webhooks.
       chip_secret_label: CHIP webhook secret

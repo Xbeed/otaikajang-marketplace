@@ -66,7 +66,13 @@ class PurchaseController extends AbstractApiController
             $order->status = 'cancelled';
             $order->save();
 
-            return $this->error(502, 'payment_initialization_failed', 'Unable to start the payment.');
+            $detail = $method === 'toyyibpay' ? \Otaikajang\Marketplace\Payments\ToyyibPay::$lastError : null;
+
+            return $this->error(
+                502,
+                'payment_initialization_failed',
+                $detail ? 'Unable to start the payment: '.$detail : 'Unable to start the payment.'
+            );
         }
 
         $order->refresh();

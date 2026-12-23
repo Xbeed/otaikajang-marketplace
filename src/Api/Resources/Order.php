@@ -10,6 +10,7 @@ use Flarum\Settings\SettingsRepositoryInterface;
 use Illuminate\Database\Eloquent\Builder;
 use Otaikajang\Marketplace\Models\Order as OrderModel;
 use Otaikajang\Marketplace\Payments\PaymentManager;
+use Otaikajang\Marketplace\Payments\ToyyibPay;
 use Otaikajang\Marketplace\Payments\Webhooks;
 use Tobyz\JsonApiServer\Context;
 
@@ -67,6 +68,34 @@ class Order extends AbstractDatabaseResource
                 ->description('The purchased listing.')
                 ->type('listings')
                 ->includable(),
+            Schema\Str::make('paymentUrl')
+                ->get(function (OrderModel $order, Context $context) {
+                    $actor = $context->getActor();
+
+                    if (! $actor->exists || (! $actor->isAdmin() && (int) $actor->id !== (int) $order->user_id)) {
+                        return null;
+                    }
+
+                    if (! in_array($order->status, ['pending', 'processing'], true)) {
+                        return null;
+                    }
+
+                    if (strtolower((string) $order->payment_method) !== 'toyyibpay') {
+                        return null;
+                    }
+
+                    if (Webhooks::environment($this->settings) !== 'production') {
+                        return null;
+                    }
+
+                    $billCode = (string) $order->transaction_id;
+
+                    if ($billCode === '' || ! preg_match('/^[A-Za-z0-9_-]+$/', $billCode)) {
+                        return null;
+                    }
+
+                    return ToyyibPay::baseUrl($this->settings).'/'.$billCode;
+                }),
             Schema\Boolean::make('canSandboxComplete')
                 ->get(function (OrderModel $order, Context $context) {
                     $actor = $context->getActor();

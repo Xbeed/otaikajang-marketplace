@@ -82,7 +82,13 @@ export default class ListingDetailPage extends Page {
 
       app.alerts.show(
         { type: 'success' },
-        extractText(app.translator.trans('otaikajang-marketplace.forum.listing.purchase_success'))
+        extractText(
+          app.translator.trans(
+            this.isProduction()
+              ? 'otaikajang-marketplace.forum.listing.purchase_success_production'
+              : 'otaikajang-marketplace.forum.listing.purchase_success'
+          )
+        )
       );
 
       const redirectUrl = response?.meta?.redirect_url;
@@ -135,6 +141,10 @@ export default class ListingDetailPage extends Page {
 
   isOwner() {
     return !!app.session.user && String(this.listing.userId) === String(app.session.user.id());
+  }
+
+  isProduction() {
+    return app.data.settings?.marketplace_environment === 'production';
   }
 
   view() {
@@ -327,12 +337,20 @@ export default class ListingDetailPage extends Page {
                 </label>
                 <Select
                   id="marketplace-payment-method"
-                  options={{
-                    toyyibpay: extractText(
-                      app.translator.trans('otaikajang-marketplace.forum.listing.pay_toyyibpay')
-                    ),
-                    chip: extractText(app.translator.trans('otaikajang-marketplace.forum.listing.pay_chip')),
-                  }}
+                  options={
+                    this.isProduction()
+                      ? {
+                          toyyibpay: extractText(
+                            app.translator.trans('otaikajang-marketplace.forum.listing.pay_toyyibpay_production')
+                          ),
+                        }
+                      : {
+                          toyyibpay: extractText(
+                            app.translator.trans('otaikajang-marketplace.forum.listing.pay_toyyibpay')
+                          ),
+                          chip: extractText(app.translator.trans('otaikajang-marketplace.forum.listing.pay_chip')),
+                        }
+                  }
                   value={this.paymentMethod}
                   onchange={(value) => {
                     this.paymentMethod = value;

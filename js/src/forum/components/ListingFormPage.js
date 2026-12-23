@@ -114,17 +114,6 @@ export default class ListingFormPage extends Page {
       const id = response?.data?.id || this.id;
 
       m.route.set(id ? app.route('marketplace.listing', { id }) : app.route('marketplace'));
-
-      // Create a forum post / discussion thread for the published listing
-      apiSend('POST', '/forum/discussion/new', [
-          'listingId' => this.id,
-          'title' => this.title,
-          'description' => this.description,
-          'price' => Number(this.price),
-          'status' => this.status,
-          'type' => this.type,
-      ]);
-
     } catch (error) {
       this.error = extractError(error, 'otaikajang-marketplace.forum.form.validation_required');
     } finally {

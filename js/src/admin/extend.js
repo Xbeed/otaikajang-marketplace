@@ -23,13 +23,33 @@ export default [
     )
     .setting(
       () => ({
-        setting: 'toyyibpay_sandbox_mode',
-        type: 'bool',
+        setting: 'marketplace_toyyibpay_user_secret_key',
+        type: 'password',
         section: 'marketplace-payments',
-        label: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_sandbox_label'),
-        help: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_sandbox_help'),
+        label: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_secret_key_label'),
+        help: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_secret_key_help'),
+      }),
+      55
+    )
+    .setting(
+      () => ({
+        setting: 'marketplace_toyyibpay_category_code',
+        type: 'text',
+        section: 'marketplace-payments',
+        label: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_category_label'),
+        help: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_category_help'),
       }),
       50
+    )
+    .setting(
+      () => ({
+        setting: 'marketplace_toyyibpay_use_dev_gateway',
+        type: 'bool',
+        section: 'marketplace-payments',
+        label: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_dev_gateway_label'),
+        help: app.translator.trans('otaikajang-marketplace.admin.settings.toyyibpay_dev_gateway_help'),
+      }),
+      45
     )
     .setting(
       () => ({

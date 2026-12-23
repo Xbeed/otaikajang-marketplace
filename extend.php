@@ -92,7 +92,7 @@ return [
         ->route('/marketplace/listing/{id}', 'marketplace.listing')
         ->route('/marketplace/listing/{id}/edit', 'marketplace.listing.edit')
         ->route('/marketplace/submit', 'marketplace.submit')
-        ->route('/forum/discussion/new', 'marketplace.discussion'),
+        ->route('/forum/discussion/new', 'marketplace.discussion')
         ->route('/marketplace/dashboard', 'marketplace.dashboard'),
 
     (new Extend\Frontend('admin'))
@@ -105,8 +105,12 @@ return [
     // Settings
     (new Extend\Settings())
         ->default('marketplace_currency', 'MYR')
+        ->default('marketplace_environment', 'sandbox')
         ->default('toyyibpay_sandbox_mode', true)
         ->default('chip_sandbox_mode', true)
+        ->default('marketplace_toyyibpay_user_secret_key', '')
+        ->default('marketplace_toyyibpay_category_code', '')
+        ->default('marketplace_toyyibpay_use_dev_gateway', false)
         ->default('marketplace_toyyibpay_webhook_secret', '')
         ->default('marketplace_chip_webhook_secret', '')
         ->default('marketplace_storage_endpoint', '')
@@ -115,6 +119,7 @@ return [
         ->default('marketplace_storage_access_key', '')
         ->default('marketplace_storage_secret_key', '')
         ->serializeToForum('marketplaceCurrency', 'marketplace_currency')
+        ->serializeToForum('marketplaceEnvironment', 'marketplace_environment')
         ->serializeToForum('marketplaceToyyibpaySandbox', 'toyyibpay_sandbox_mode', function ($value) {
             return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
         })

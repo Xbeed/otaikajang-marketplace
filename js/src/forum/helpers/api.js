@@ -87,6 +87,7 @@ export function parseOrder(resource) {
     createdAt: attributes.createdAt || null,
     updatedAt: attributes.updatedAt || null,
     canSandboxComplete: !!attributes.canSandboxComplete,
+    paymentUrl: attributes.paymentUrl || null,
     userId: resource.relationships?.user?.data?.id ?? null,
     listingId: resource.relationships?.listing?.data?.id ?? null,
   };

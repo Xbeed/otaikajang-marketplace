@@ -37,6 +37,25 @@ class WebhookController extends AbstractApiController
         }
 
         $payload = (string) $body;
+
+        // ToyyibPay sends server-side callbacks as form-encoded POST data with
+        // an MD5 hash signature instead of the JSON + HMAC webhook format.
+        if ($method === 'toyyibpay') {
+            $post = $request->getParsedBody();
+
+            if (! is_array($post) || $post === []) {
+                parse_str($payload, $post);
+            }
+
+            if (isset($post['hash'], $post['order_id'], $post['status'])) {
+                if (! Webhooks::handleToyyibPayCallback($post, $this->settings)) {
+                    return $this->error(401, 'invalid_webhook', 'Invalid ToyyibPay callback signature or payload.');
+                }
+
+                return new JsonResponse(['ok' => true]);
+            }
+        }
+
         $signature = trim($request->getHeaderLine('X-Marketplace-Signature'));
 
         if ($signature === '') {

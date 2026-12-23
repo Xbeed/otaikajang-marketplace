@@ -142,11 +142,29 @@ class Webhooks
     }
 
     /**
+     * Global marketplace environment: 'production' or 'sandbox'.
+     */
+    public static function environment(SettingsRepositoryInterface $settings): string
+    {
+        $value = strtolower(trim((string) $settings->get('marketplace_environment', 'sandbox')));
+
+        return $value === 'production' ? 'production' : 'sandbox';
+    }
+
+    /**
      * Whether sandbox mode is enabled for a payment method.
+     *
+     * The global marketplace environment takes precedence for ToyyibPay;
+     * other providers keep their individual sandbox setting.
      */
     public static function sandboxEnabled(string $method, SettingsRepositoryInterface $settings): bool
     {
         $method = strtolower($method);
+
+        if ($method === 'toyyibpay' && self::environment($settings) === 'production') {
+            return false;
+        }
+
         $value = $settings->get($method . '_sandbox_mode', '1');
 
         if (is_bool($value)) {
@@ -154,6 +172,85 @@ class Webhooks
         }
 
         return filter_var($value, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE) ?? true;
+    }
+
+    /**
+     * Handle a server-side ToyyibPay payment callback (form POST).
+     *
+     * ToyyibPay authenticates callbacks with:
+     * MD5(userSecretKey + status + order_id + refno + "ok")
+     */
+    public static function handleToyyibPayCallback(array $post, SettingsRepositoryInterface $settings): bool
+    {
+        if (self::environment($settings) !== 'production') {
+            return false;
+        }
+
+        $secret = ToyyibPay::userSecretKey($settings);
+
+        if ($secret === null || $secret === '') {
+            return false;
+        }
+
+        $status = trim((string) ($post['status'] ?? ''));
+        $orderId = trim((string) ($post['order_id'] ?? ''));
+        $refno = trim((string) ($post['refno'] ?? ''));
+        $hash = strtolower(trim((string) ($post['hash'] ?? '')));
+        $billCode = trim((string) ($post['billcode'] ?? ''));
+        $amount = isset($post['amount']) ? (float) $post['amount'] : null;
+
+        if ($status === '' || $orderId === '' || $refno === '' || $hash === '') {
+            return false;
+        }
+
+        $expected = md5($secret . $status . $orderId . $refno . 'ok');
+
+        if (! hash_equals($expected, $hash)) {
+            return false;
+        }
+
+        $statusMap = [
+            '1' => 'completed',
+            '2' => 'processing',
+            '3' => 'cancelled',
+        ];
+
+        if (! isset($statusMap[$status])) {
+            return false;
+        }
+
+        $order = Order::where('id', $orderId)->first();
+
+        if (! $order || strtolower((string) $order->payment_method) !== 'toyyibpay') {
+            return false;
+        }
+
+        if ($billCode !== '' && $order->transaction_id && $billCode !== $order->transaction_id) {
+            return false;
+        }
+
+        if ($amount !== null && abs((float) $order->amount - $amount) > 0.01) {
+            return false;
+        }
+
+        $newStatus = $statusMap[$status];
+
+        if (! self::transitionAllowed((string) $order->status, $newStatus)) {
+            // Duplicate or out-of-order callback: acknowledge without changes.
+            return true;
+        }
+
+        $details = json_decode((string) $order->payment_details, true);
+        $details = is_array($details) ? $details : [];
+        $details['callback_refno'] = $refno;
+        $details['callback_status'] = $status;
+        $details['callback_at'] = date(DATE_ATOM);
+
+        $order->status = $newStatus;
+        $order->payment_details = json_encode($details);
+        $order->save();
+
+        return true;
     }
 
     /**

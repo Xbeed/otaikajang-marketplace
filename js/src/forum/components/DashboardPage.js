@@ -236,18 +236,31 @@ export default class DashboardPage extends Page {
           ) : null}
         </div>
 
-        {order.canSandboxComplete ? (
+        {order.canSandboxComplete || order.paymentUrl ? (
           <div className="MarketplaceOrder-actions">
-            <Button
-              className="Button Button--primary"
-              loading={this.busyOrderId === order.id}
-              disabled={this.busyOrderId === order.id}
-              onclick={() => this.completeSandbox(order)}
-            >
-              {this.busyOrderId === order.id
-                ? app.translator.trans('otaikajang-marketplace.forum.dashboard.sandbox_paying')
-                : app.translator.trans('otaikajang-marketplace.forum.dashboard.sandbox_pay_button')}
-            </Button>
+            {order.paymentUrl ? (
+              <a
+                className="Button Button--primary"
+                href={order.paymentUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <i className="icon fas fa-credit-card" />{' '}
+                {app.translator.trans('otaikajang-marketplace.forum.dashboard.gateway_pay_button')}
+              </a>
+            ) : null}
+            {order.canSandboxComplete ? (
+              <Button
+                className="Button Button--primary"
+                loading={this.busyOrderId === order.id}
+                disabled={this.busyOrderId === order.id}
+                onclick={() => this.completeSandbox(order)}
+              >
+                {this.busyOrderId === order.id
+                  ? app.translator.trans('otaikajang-marketplace.forum.dashboard.sandbox_paying')
+                  : app.translator.trans('otaikajang-marketplace.forum.dashboard.sandbox_pay_button')}
+              </Button>
+            ) : null}
           </div>
         ) : null}
       </article>
