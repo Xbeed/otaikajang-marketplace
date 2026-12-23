@@ -5,8 +5,8 @@
     "keywords": ["flarum", "marketplace", "otaikajang"],
     "license": "MIT",
     "support": {
-        "issues": "https://github.com/otaikajang/flarum-marketplace/issues",
-        "source": "https://github.com/otaikajang/flarum-marketplace"
+        "issues": "https://github.com/Xbeed/otaikajang-marketplace/issues",
+        "source": "https://github.com/Xbeed/otaikajang-marketplace"
     },
     "require": {
         "flarum/core": "^2.0",
