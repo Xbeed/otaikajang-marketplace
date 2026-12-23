@@ -5,6 +5,18 @@ export function apiUrl() {
   return app.forum?.attribute('apiUrl') || '/api';
 }
 
+export function canViewMarketplace() {
+  return app.forum?.attribute('canViewMarketplace') !== false;
+}
+
+export function canSubmitListing() {
+  return Boolean(app.forum?.attribute('canSubmitListing'));
+}
+
+export function canEditOthersListings() {
+  return Boolean(app.forum?.attribute('canEditOthersListings'));
+}
+
 export function request(path, options = {}) {
   return app.request({
     method: 'GET',

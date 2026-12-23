@@ -13,6 +13,8 @@ import ListingGrid from './ListingGrid';
 import {
   apiGet,
   apiSend,
+  canSubmitListing,
+  canViewMarketplace,
   extractError,
   formatBytes,
   formatDate,
@@ -34,8 +36,10 @@ export default class DashboardPage extends Page {
     this.busyOrderId = null;
     this.downloadingId = null;
 
-    if (app.session.user) {
+    if (app.session.user && canViewMarketplace()) {
       this.loadDashboard();
+    } else {
+      this.loading = false;
     }
   }
 
@@ -268,6 +272,14 @@ export default class DashboardPage extends Page {
   }
 
   content() {
+    if (!canViewMarketplace()) {
+      return (
+        <Placeholder
+          text={extractText(app.translator.trans('otaikajang-marketplace.forum.index.forbidden'))}
+        />
+      );
+    }
+
     if (!app.session.user) {
       return (
         <div className="MarketplaceDashboard-guest">
@@ -308,13 +320,15 @@ export default class DashboardPage extends Page {
               {app.translator.trans('otaikajang-marketplace.forum.dashboard.subtitle')}
             </p>
           </div>
-          <LinkButton
-            className="Button Button--primary"
-            icon="fas fa-plus"
-            href={app.route('marketplace.submit')}
-          >
-            {app.translator.trans('otaikajang-marketplace.forum.dashboard.sell_button')}
-          </LinkButton>
+          {canSubmitListing() ? (
+            <LinkButton
+              className="Button Button--primary"
+              icon="fas fa-plus"
+              href={app.route('marketplace.submit')}
+            >
+              {app.translator.trans('otaikajang-marketplace.forum.dashboard.sell_button')}
+            </LinkButton>
+          ) : null}
         </div>
 
         {this.actionError ? (

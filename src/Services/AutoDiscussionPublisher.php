@@ -1,0 +1,140 @@
+<?php
+
+namespace Otaikajang\Marketplace\Services;
+
+use Carbon\Carbon;
+use Flarum\Discussion\Discussion;
+use Flarum\Foundation\Config;
+use Flarum\Post\CommentPost;
+use Flarum\Settings\SettingsRepositoryInterface;
+use Flarum\Tags\Event\DiscussionWasTagged;
+use Flarum\Tags\Tag;
+use Flarum\User\User;
+use Illuminate\Contracts\Events\Dispatcher;
+use Otaikajang\Marketplace\Models\Listing;
+use Psr\Log\LoggerInterface;
+use Throwable;
+
+/**
+ * Optionally publishes a new marketplace listing as a Flarum discussion
+ * assigned to an admin-configured primary tag and secondary tags.
+ */
+class AutoDiscussionPublisher
+{
+    public function __construct(
+        protected SettingsRepositoryInterface $settings,
+        protected Dispatcher $events,
+        protected Config $config,
+        protected LoggerInterface $log
+    ) {
+    }
+
+    public function enabled(): bool
+    {
+        return (bool) $this->settings->get('marketplace_auto_discussion', false)
+            && class_exists(Tag::class);
+    }
+
+    public function publish(Listing $listing, User $actor): ?Discussion
+    {
+        if (! $this->enabled() || ! $actor->exists) {
+            return null;
+        }
+
+        $primaryId = (int) $this->settings->get('marketplace_primary_tag_id', 0);
+        $secondaryIds = $this->parseIds((string) $this->settings->get('marketplace_secondary_tag_ids', ''));
+
+        if ($primaryId <= 0) {
+            return null;
+        }
+
+        $allIds = array_values(array_unique(array_merge([$primaryId], $secondaryIds)));
+        $tags = Tag::whereIn('id', $allIds)->get()->keyBy('id');
+
+        if (! $tags->has($primaryId)) {
+            return null;
+        }
+
+        // Respect each tag's own startDiscussion permission for this actor.
+        $allowed = $tags->filter(fn (Tag $tag) => $actor->can('startDiscussion', $tag));
+
+        if (! $allowed->has($primaryId)) {
+            return null;
+        }
+
+        $primaryTag = $allowed->get($primaryId);
+        $secondaryTags = $allowed->filter(fn (Tag $tag) => (int) $tag->id !== $primaryId)->values();
+
+        $tagIds = array_map(fn (Tag $tag) => (int) $tag->id, array_merge([$primaryTag], $secondaryTags->all()));
+        $baseUrl = rtrim((string) $this->config->url(), '/');
+        $listingUrl = $baseUrl.'/marketplace/listing/'.$listing->id;
+        $currency = (string) $this->settings->get('marketplace_currency', 'MYR');
+
+        $content = sprintf(
+            "### %s\n\n%s\n\n**Price:** %s %s  \n**Type:** %s  \n\n[View this listing in the marketplace](%s)",
+            $listing->title,
+            trim((string) $listing->description) ?: 'No description provided.',
+            $currency,
+            number_format((float) $listing->price, 2),
+            ucfirst((string) $listing->type),
+            $listingUrl
+        );
+
+        try {
+            $discussion = Discussion::start($listing->title, $actor);
+            $discussion->save();
+            $this->dispatchEvents($discussion, $actor);
+
+            $post = new CommentPost();
+            $post->discussion_id = $discussion->id;
+            $post->user_id = $actor->id;
+            $post->content = $content;
+            $post->created_at = Carbon::now();
+            $post->save();
+            $this->dispatchEvents($post, $actor);
+
+            $discussion->setFirstPost($post);
+            $discussion->setLastPost($post);
+            $discussion->save();
+
+            $discussion->tags()->sync($tagIds);
+            $discussion->unsetRelation('tags');
+            $discussion->raise(new DiscussionWasTagged($discussion, $actor, []));
+            $this->dispatchEvents($discussion, $actor);
+
+            $listing->discussion_id = (int) $discussion->id;
+            $listing->saveQuietly();
+
+            return $discussion->refresh();
+        } catch (Throwable $e) {
+            $this->log->error('Failed to auto-publish marketplace discussion: '.$e->getMessage(), [
+                'listing_id' => $listing->id,
+            ]);
+
+            return null;
+        }
+    }
+
+    protected function parseIds(string $raw): array
+    {
+        return array_values(array_filter(
+            array_map('intval', preg_split('/[^0-9]+/', $raw) ?: []),
+            fn (int $id) => $id > 0
+        ));
+    }
+
+    protected function dispatchEvents(object $entity, User $actor): void
+    {
+        if (! method_exists($entity, 'releaseEvents')) {
+            return;
+        }
+
+        foreach ($entity->releaseEvents() as $event) {
+            if (property_exists($event, 'actor') && ! $event->actor) {
+                $event->actor = $actor;
+            }
+
+            $this->events->dispatch($event);
+        }
+    }
+}

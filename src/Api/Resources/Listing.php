@@ -9,10 +9,16 @@ use Flarum\Api\Sort\SortColumn;
 use Illuminate\Database\Eloquent\Builder;
 use Otaikajang\Marketplace\Models\Listing as ListingModel;
 use Otaikajang\Marketplace\Models\Order as OrderModel;
+use Otaikajang\Marketplace\Services\AutoDiscussionPublisher;
 use Tobyz\JsonApiServer\Context;
 
 class Listing extends AbstractDatabaseResource
 {
+    public function __construct(
+        protected AutoDiscussionPublisher $publisher
+    ) {
+    }
+
     public function type(): string
     {
         return 'listings';
@@ -33,7 +39,7 @@ class Listing extends AbstractDatabaseResource
         return [
             Endpoint\Index::make(),
             Endpoint\Show::make(),
-            Endpoint\Create::make()->authenticated(),
+            Endpoint\Create::make()->authenticated()->can('marketplaceCreateListing'),
             Endpoint\Update::make()->authenticated()->can('update'),
             Endpoint\Delete::make()->authenticated()->can('delete'),
         ];
@@ -63,6 +69,8 @@ class Listing extends AbstractDatabaseResource
                 ->writable(),
             Schema\Boolean::make('isFeatured')
                 ->description('Whether the listing is featured.'),
+            Schema\Integer::make('discussionId')
+                ->description('ID of the auto-created Flarum discussion, if any.'),
             Schema\Integer::make('viewCount'),
             Schema\Integer::make('downloadCount'),
             Schema\DateTime::make('createdAt'),
@@ -145,6 +153,10 @@ class Listing extends AbstractDatabaseResource
 
     public function created(object $model, Context $context): ?object
     {
+        if ($model instanceof ListingModel) {
+            $this->publisher->publish($model, $context->getActor());
+        }
+
         // Reload database-side defaults so the create response is complete.
         return $model->refresh();
     }

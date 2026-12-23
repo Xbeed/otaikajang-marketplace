@@ -21,6 +21,28 @@ A marketplace extension for [Flarum 2.1](https://flarum.org/) that lets communit
 - **Visibility & permissions:** active listings are public; owners also see their drafts. Model visibility scopes and policies enforce ownership for create/update/delete and prevent purchasing your own listing. Orders are visible only to the buyer and admins.
 - **Admin dashboard:** statistics (listings, orders, completed orders, revenue), recent listings and orders, plus a **Payment environment** switch.
 
+### Permissions (Admin → Permissions → Marketplace)
+
+Three group-based permissions are registered in Flarum's permission grid and enforced server-side and in the UI:
+
+| Permission | Default groups | Effect |
+| --- | --- | --- |
+| `marketplace.viewMarketplace` | Guest, Member, Mod, Admin | View the marketplace nav item, listings, and dashboard. When revoked, listing queries return no rows and `/api` reports `canViewMarketplace: false`. |
+| `marketplace.submitListing` | Member, Mod, Admin | Create new listings. When revoked, `POST /api/listings` returns `403` and the submit buttons are hidden. |
+| `marketplace.editOthersListings` | Mod, Admin | Edit and delete listings owned by other users. Owners can always edit their own listings. |
+
+Default group assignments are seeded by the permission migration and can be changed anytime in **Admin → Permissions**.
+
+### Auto-posting listings as Flarum discussions
+
+From **Admin → Extensions → Marketplace → Auto-post listings to discussions**, an admin can enable automatic creation of a Flarum discussion whenever a new listing is created, choose a **primary tag**, and select any number of **secondary tags**. The generated discussion:
+
+- uses the listing title as the discussion title,
+- has a first post with the description, price, type, and a link back to `/marketplace/listing/{id}`,
+- is tagged with the configured primary and secondary tags (respecting each tag's `startDiscussion` permission for the posting user),
+- records a `discussionTagged` event post and updates tag discussion counts,
+- stores its ID in `listings.discussion_id` (exposed as `discussionId` in the API).
+
 ### Payments
 - **Global Production / Sandbox switch** in Admin → Extensions → Marketplace → *Payment environment*:
   - **Sandbox (simulated):** creates orders and lets buyers complete a simulated payment from their dashboard without contacting a gateway or incurring charges.
@@ -94,6 +116,8 @@ php flarum cache:clear
    - Optionally enable **Use ToyyibPay dev (test) gateway** to send bills to `dev.toyyibpay.com` with dev credentials while testing.
 4. Set **Store currency** (default `MYR`) and optionally the ToyyibPay / CHIP webhook secrets for JSON HMAC webhooks.
 5. Configure **Private storage** (endpoint, bucket, region, access key, secret key) if you serve paid downloadable files from S3/R2.
+6. In the **Auto-post listings to discussions** panel, optionally enable auto-posting and choose a primary tag plus secondary tags. Create secondary tags in Flarum first if none exist.
+7. Adjust **Admin → Permissions → Marketplace** to control who can view the marketplace, submit listings, and edit others' listings.
 
 #### Environment variable overrides
 

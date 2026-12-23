@@ -8,7 +8,7 @@ return [
         if (! $builder->hasTable('marketplace_discussions')) {
             $table = $builder->create('marketplace_discussions', function (Blueprint $table) {
                 $table->uuid('id')->primary();
-                $table->foreignId('listing_id')->constrained('marketplace_listings')->nullable()->cascade();
+                $table->uuid('listing_id')->nullable();
                 $table->unsignedInteger('user_id')->nullable();
                 $table->text('title');
                 $table->text('description')->nullable();
@@ -25,13 +25,8 @@ return [
         }
     },
     'down' => function ($builder) {
-        if (! $builder->hasTable('marketplace_discussions')) {
-            return;
+        if ($builder->hasTable('marketplace_discussions')) {
+            $builder->dropIfExists('marketplace_discussions');
         }
-
-        $builder->table('marketplace_discussions', function (Blueprint $table) {
-            $table->dropIndex('listing_id');
-            $table->dropIndex('user_id');
-        });
     },
 ];

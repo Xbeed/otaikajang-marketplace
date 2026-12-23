@@ -23,6 +23,7 @@ class Listing extends AbstractModel
     protected $casts = [
         'id' => 'string',
         'user_id' => 'integer',
+        'discussion_id' => 'integer',
         'title' => 'string',
         'description' => 'string',
         'price' => 'decimal:2',
@@ -35,6 +36,7 @@ class Listing extends AbstractModel
 
     protected $fillable = [
         'user_id',
+        'discussion_id',
         'title',
         'description',
         'price',
@@ -55,6 +57,11 @@ class Listing extends AbstractModel
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function discussion(): BelongsTo
+    {
+        return $this->belongsTo(\Flarum\Discussion\Discussion::class, 'discussion_id');
     }
 
     public function orders(): HasMany

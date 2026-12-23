@@ -7,7 +7,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Placeholder from 'flarum/common/components/Placeholder';
 import extractText from 'flarum/common/utils/extractText';
 import ListingGrid from './ListingGrid';
-import { apiGet, extractError, indexIncluded, parseListing } from '../helpers/api';
+import { apiGet, canSubmitListing, canViewMarketplace, extractError, indexIncluded, parseListing } from '../helpers/api';
 
 export default class MarketplacePage extends Page {
   oninit(vnode) {
@@ -22,7 +22,11 @@ export default class MarketplacePage extends Page {
     this.loading = true;
     this.error = null;
 
-    this.loadListings();
+    if (canViewMarketplace()) {
+      this.loadListings();
+    } else {
+      this.loading = false;
+    }
   }
 
   oncreate(vnode) {
@@ -86,11 +90,13 @@ export default class MarketplacePage extends Page {
         <div className="container">
           <h1 className="MarketplaceHero-title">{app.translator.trans('otaikajang-marketplace.forum.index.title')}</h1>
           <p className="MarketplaceHero-subtitle">{app.translator.trans('otaikajang-marketplace.forum.index.subtitle')}</p>
-          {app.session.user ? (
+          {app.session.user && canViewMarketplace() ? (
             <div className="MarketplaceHero-actions">
-              <LinkButton className="Button Button--primary" icon="fas fa-plus" href={app.route('marketplace.submit')}>
-                {app.translator.trans('otaikajang-marketplace.forum.index.sell_button')}
-              </LinkButton>
+              {canSubmitListing() ? (
+                <LinkButton className="Button Button--primary" icon="fas fa-plus" href={app.route('marketplace.submit')}>
+                  {app.translator.trans('otaikajang-marketplace.forum.index.sell_button')}
+                </LinkButton>
+              ) : null}
               <LinkButton className="Button" icon="fas fa-gauge" href={app.route('marketplace.dashboard')}>
                 {app.translator.trans('otaikajang-marketplace.forum.index.dashboard_button')}
               </LinkButton>
@@ -106,6 +112,14 @@ export default class MarketplacePage extends Page {
   }
 
   content() {
+    if (!canViewMarketplace()) {
+      return (
+        <Placeholder
+          text={extractText(app.translator.trans('otaikajang-marketplace.forum.index.forbidden'))}
+        />
+      );
+    }
+
     if (this.loading) {
       return <LoadingIndicator display="block" />;
     }

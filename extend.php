@@ -19,8 +19,19 @@ return [
     new Extend\ApiResource(\Otaikajang\Marketplace\Api\Resources\Order::class),
     new Extend\ApiResource(\Otaikajang\Marketplace\Api\Resources\File::class),
 
+    (new Extend\ApiResource(\Flarum\Api\Resource\ForumResource::class))
+        ->fields(fn () => [
+            \Flarum\Api\Schema\Boolean::make('canViewMarketplace')
+                ->get(fn ($model, \Tobyz\JsonApiServer\Context $context) => $context->getActor()->hasPermission('marketplace.viewMarketplace')),
+            \Flarum\Api\Schema\Boolean::make('canSubmitListing')
+                ->get(fn ($model, \Tobyz\JsonApiServer\Context $context) => $context->getActor()->can('create', new \Otaikajang\Marketplace\Models\Listing())),
+            \Flarum\Api\Schema\Boolean::make('canEditOthersListings')
+                ->get(fn ($model, \Tobyz\JsonApiServer\Context $context) => $context->getActor()->hasPermission('marketplace.editOthersListings')),
+        ]),
+
     // Policies
     (new Extend\Policy())
+        ->globalPolicy(\Otaikajang\Marketplace\Access\MarketplaceGlobalPolicy::class)
         ->modelPolicy(Listing::class, \Otaikajang\Marketplace\Access\ListingPolicy::class)
         ->modelPolicy(Order::class, \Otaikajang\Marketplace\Access\OrderPolicy::class)
         ->modelPolicy(File::class, \Otaikajang\Marketplace\Access\FilePolicy::class),
@@ -28,7 +39,13 @@ return [
     // Visibility scoping: used by $query->whereVisibleTo($actor)
     (new Extend\ModelVisibility(Listing::class))
         ->scope(function (User $actor, Builder $query): void {
-            if ($actor->isAdmin()) {
+            if (! $actor->hasPermission('marketplace.viewMarketplace')) {
+                $query->whereRaw('1 = 0');
+
+                return;
+            }
+
+            if ($actor->isAdmin() || $actor->hasPermission('marketplace.editOthersListings')) {
                 return;
             }
 
@@ -106,6 +123,9 @@ return [
     (new Extend\Settings())
         ->default('marketplace_currency', 'MYR')
         ->default('marketplace_environment', 'sandbox')
+        ->default('marketplace_auto_discussion', false)
+        ->default('marketplace_primary_tag_id', '')
+        ->default('marketplace_secondary_tag_ids', '')
         ->default('toyyibpay_sandbox_mode', true)
         ->default('chip_sandbox_mode', true)
         ->default('marketplace_toyyibpay_user_secret_key', '')

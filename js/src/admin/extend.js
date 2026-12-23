@@ -5,6 +5,33 @@ import MarketplaceDashboardPage from './components/MarketplaceDashboardPage';
 export default [
   new Extend.Admin()
     .page(MarketplaceDashboardPage)
+    .permission(
+      () => ({
+        icon: 'fas fa-store',
+        label: app.translator.trans('otaikajang-marketplace.admin.permissions.view_marketplace'),
+        permission: 'marketplace.viewMarketplace',
+      }),
+      'view',
+      50
+    )
+    .permission(
+      () => ({
+        icon: 'fas fa-plus-circle',
+        label: app.translator.trans('otaikajang-marketplace.admin.permissions.submit_listing'),
+        permission: 'marketplace.submitListing',
+      }),
+      'start',
+      50
+    )
+    .permission(
+      () => ({
+        icon: 'fas fa-user-edit',
+        label: app.translator.trans('otaikajang-marketplace.admin.permissions.edit_others_listings'),
+        permission: 'marketplace.editOthersListings',
+      }),
+      'moderate',
+      50
+    )
     .section(
       () => ({
         id: 'marketplace-payments',

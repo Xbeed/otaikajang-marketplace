@@ -51,6 +51,11 @@ export default class MarketplaceAdminDashboard extends Component {
     this.environmentError = null;
     this.environmentSaved = false;
     this.selectedEnvironment = this.currentEnvironment();
+    this.tags = [];
+    this.autoPost = this.currentAutoPostSettings();
+    this.savingAutoPost = false;
+    this.autoPostError = null;
+    this.autoPostSaved = false;
     this.listings = [];
     this.orders = [];
     this.stats = {
@@ -65,6 +70,173 @@ export default class MarketplaceAdminDashboard extends Component {
 
   currentEnvironment() {
     return app.data.settings?.marketplace_environment === 'production' ? 'production' : 'sandbox';
+  }
+
+  currentAutoPostSettings() {
+    return {
+      enabled: Boolean(app.data.settings?.marketplace_auto_discussion),
+      primaryTagId: String(app.data.settings?.marketplace_primary_tag_id ?? ''),
+      secondaryTagIds: String(app.data.settings?.marketplace_secondary_tag_ids ?? '')
+        .split(',')
+        .map((id) => id.trim())
+        .filter(Boolean),
+    };
+  }
+
+  async saveAutoPost() {
+    if (!this.autoPost.enabled || this.autoPost.primaryTagId) {
+      this.savingAutoPost = true;
+      this.autoPostError = null;
+      this.autoPostSaved = false;
+      m.redraw();
+
+      const values = {
+        marketplace_auto_discussion: !!this.autoPost.enabled,
+        marketplace_primary_tag_id: this.autoPost.primaryTagId,
+        marketplace_secondary_tag_ids: this.autoPost.secondaryTagIds.join(','),
+      };
+
+      try {
+        await app.request({
+          method: 'POST',
+          url: apiUrl() + '/settings',
+          body: values,
+        });
+
+        Object.assign(app.data.settings, values);
+        this.autoPostSaved = true;
+      } catch (error) {
+        this.autoPostError = error;
+      } finally {
+        this.savingAutoPost = false;
+        m.redraw();
+      }
+    }
+  }
+
+  autoPostPanel() {
+    const primaryTags = this.tags.filter((tag) => tag.isPrimary);
+    const secondaryTags = this.tags.filter((tag) => !tag.isPrimary);
+
+    return (
+      <section className="MarketplaceAdminPanel MarketplaceAutoPostPanel">
+        <div className="MarketplaceEnvironmentPanel-header">
+          <div>
+            <h3>{app.translator.trans('otaikajang-marketplace.admin.auto_post.title')}</h3>
+            <p className="helpText">{app.translator.trans('otaikajang-marketplace.admin.auto_post.help')}</p>
+          </div>
+          <span
+            className={`Marketplace-badge Marketplace-badge--${this.autoPost.enabled ? 'active' : 'draft'}`}
+          >
+            {app.translator.trans(
+              `otaikajang-marketplace.admin.auto_post.badge_${this.autoPost.enabled ? 'on' : 'off'}`
+            )}
+          </span>
+        </div>
+
+        <label className="MarketplaceAutoPost-toggle">
+          <input
+            type="checkbox"
+            checked={this.autoPost.enabled}
+            onchange={(event) => {
+              this.autoPost.enabled = event.target.checked;
+              this.autoPostSaved = false;
+              this.autoPostError = null;
+              m.redraw();
+            }}
+          />
+          <span>{app.translator.trans('otaikajang-marketplace.admin.auto_post.enable_label')}</span>
+        </label>
+
+        {this.autoPost.enabled ? (
+          <div className="MarketplaceAutoPost-fields">
+            <div className="Form-group">
+              <label for="marketplace-primary-tag">
+                {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_label')}
+              </label>
+              <select
+                id="marketplace-primary-tag"
+                className="FormControl"
+                value={this.autoPost.primaryTagId}
+                onchange={(event) => {
+                  this.autoPost.primaryTagId = event.target.value;
+                  this.autoPostSaved = false;
+                  m.redraw();
+                }}
+              >
+                <option value="">{app.translator.trans('otaikajang-marketplace.admin.auto_post.select_tag')}</option>
+                {primaryTags.map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+              </select>
+              <p className="helpText">
+                {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_help')}
+              </p>
+            </div>
+
+            <div className="Form-group">
+              <label>{app.translator.trans('otaikajang-marketplace.admin.auto_post.secondary_tags_label')}</label>
+              {secondaryTags.length ? (
+                <div className="MarketplaceAutoPost-tagList">
+                  {secondaryTags.map((tag) => (
+                    <label key={tag.id} className="MarketplaceAutoPost-tagOption">
+                      <input
+                        type="checkbox"
+                        checked={this.autoPost.secondaryTagIds.indexOf(tag.id) !== -1}
+                        onchange={(event) => {
+                          const checked = event.target.checked;
+                          const ids = this.autoPost.secondaryTagIds.filter((id) => id !== tag.id);
+                          if (checked) ids.push(tag.id);
+                          this.autoPost.secondaryTagIds = ids;
+                          this.autoPostSaved = false;
+                          m.redraw();
+                        }}
+                      />
+                      <span>{tag.name}</span>
+                    </label>
+                  ))}
+                </div>
+              ) : (
+                <p className="helpText">
+                  {app.translator.trans('otaikajang-marketplace.admin.auto_post.no_secondary_tags')}
+                </p>
+              )}
+            </div>
+
+            {this.autoPost.enabled && !this.autoPost.primaryTagId ? (
+              <Alert type="warning" dismissible={false}>
+                {app.translator.trans('otaikajang-marketplace.admin.auto_post.missing_primary_tag')}
+              </Alert>
+            ) : null}
+
+            <div className="MarketplaceEnvironmentPanel-actions">
+              <Button
+                className="Button Button--primary"
+                loading={this.savingAutoPost}
+                disabled={this.savingAutoPost}
+                onclick={() => this.saveAutoPost()}
+              >
+                {app.translator.trans('otaikajang-marketplace.admin.auto_post.save_button')}
+              </Button>
+            </div>
+          </div>
+        ) : null}
+
+        {this.autoPostSaved ? (
+          <Alert type="success" dismissible={false}>
+            {app.translator.trans('otaikajang-marketplace.admin.auto_post.saved')}
+          </Alert>
+        ) : null}
+
+        {this.autoPostError ? (
+          <Alert type="error" dismissible={false}>
+            {errorText(this.autoPostError)}
+          </Alert>
+        ) : null}
+      </section>
+    );
   }
 
   hasToyyibPayCredentials() {
@@ -198,10 +370,18 @@ export default class MarketplaceAdminDashboard extends Component {
     m.redraw();
 
     try {
-      const [listingsPayload, ordersPayload] = await Promise.all([
+      const [listingsPayload, ordersPayload, tagsPayload] = await Promise.all([
         apiGet('/listings?include=user&sort=-createdAt&page[limit]=100'),
         apiGet('/orders?include=listing,user&sort=-createdAt&page[limit]=100'),
+        apiGet('/tags?page[limit]=100').catch(() => ({ data: [] })),
       ]);
+
+      this.tags = (tagsPayload.data || []).map((resource) => ({
+        id: String(resource.id),
+        name: resource.attributes?.name || `#${resource.id}`,
+        isPrimary: !!resource.attributes?.isPrimary,
+      }));
+      this.autoPost = this.currentAutoPostSettings();
 
       const listingUsers = {};
 
@@ -283,6 +463,7 @@ export default class MarketplaceAdminDashboard extends Component {
         </div>
 
         {this.environmentPanel()}
+        {this.autoPostPanel()}
 
         <div className="MarketplaceAdminDashboard-stats">
           <div className="MarketplaceStat" data-stat="listings">

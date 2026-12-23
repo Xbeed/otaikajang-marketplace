@@ -11,7 +11,7 @@ import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Placeholder from 'flarum/common/components/Placeholder';
 import Select from 'flarum/common/components/Select';
 import extractText from 'flarum/common/utils/extractText';
-import { apiGet, apiSend, extractError } from '../helpers/api';
+import { apiGet, apiSend, canSubmitListing, canViewMarketplace, extractError } from '../helpers/api';
 
 export default class ListingFormPage extends Page {
   oninit(vnode) {
@@ -29,7 +29,7 @@ export default class ListingFormPage extends Page {
     this.error = null;
     this.loadError = null;
 
-    if (this.isEdit) {
+    if (this.isEdit && canViewMarketplace()) {
       this.loadListing();
     }
   }
@@ -135,6 +135,14 @@ export default class ListingFormPage extends Page {
   }
 
   content() {
+    if (!canViewMarketplace()) {
+      return (
+        <Placeholder
+          text={extractText(app.translator.trans('otaikajang-marketplace.forum.index.forbidden'))}
+        />
+      );
+    }
+
     if (!app.session.user) {
       return (
         <div className="MarketplaceFormPage-guest">
@@ -147,6 +155,14 @@ export default class ListingFormPage extends Page {
             {app.translator.trans('otaikajang-marketplace.forum.form.login_button')}
           </Button>
         </div>
+      );
+    }
+
+    if (!canSubmitListing() && !this.isEdit) {
+      return (
+        <Placeholder
+          text={extractText(app.translator.trans('otaikajang-marketplace.forum.form.permission_denied_submit'))}
+        />
       );
     }
 

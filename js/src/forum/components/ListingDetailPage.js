@@ -14,6 +14,7 @@ import {
   apiSend,
   extractError,
   formatBytes,
+  canViewMarketplace,
   formatDate,
   formatPrice,
   indexIncluded,
@@ -47,6 +48,12 @@ export default class ListingDetailPage extends Page {
   }
 
   async loadListing() {
+    if (!canViewMarketplace()) {
+      this.loading = false;
+      m.redraw();
+      return;
+    }
+
     this.loading = true;
     this.error = null;
     m.redraw();
@@ -160,6 +167,14 @@ export default class ListingDetailPage extends Page {
   }
 
   content() {
+    if (!canViewMarketplace()) {
+      return (
+        <Placeholder
+          text={extractText(app.translator.trans('otaikajang-marketplace.forum.index.forbidden'))}
+        />
+      );
+    }
+
     if (this.loading) {
       return <LoadingIndicator display="block" />;
     }

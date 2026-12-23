@@ -10,8 +10,11 @@ class ListingPolicy extends AbstractPolicy
 {
     public function view(User $actor, ?Listing $listing = null): bool
     {
-        // List-level visibility is enforced by the model visibility scoper;
-        // a bare view check without an instance is therefore permissive.
+        if (! $actor->hasPermission('marketplace.viewMarketplace')) {
+            return false;
+        }
+
+        // List-level visibility is enforced by the model visibility scoper.
         if (! $listing) {
             return true;
         }
@@ -20,7 +23,7 @@ class ListingPolicy extends AbstractPolicy
             return true;
         }
 
-        if ($actor->isAdmin()) {
+        if ($actor->isAdmin() || $actor->hasPermission('marketplace.editOthersListings')) {
             return true;
         }
 
@@ -29,17 +32,25 @@ class ListingPolicy extends AbstractPolicy
 
     public function create(User $actor, $instance = null): bool
     {
-        return $actor->exists;
+        return $actor->exists && $actor->hasPermission('marketplace.submitListing');
     }
 
     public function update(User $actor, Listing $listing): bool
     {
-        return $actor->isAdmin() || ($actor->exists && (int) $actor->id === (int) $listing->user_id);
+        if ($actor->isAdmin() || $actor->hasPermission('marketplace.editOthersListings')) {
+            return true;
+        }
+
+        return $actor->exists && (int) $actor->id === (int) $listing->user_id;
     }
 
     public function delete(User $actor, Listing $listing): bool
     {
-        return $actor->isAdmin() || ($actor->exists && (int) $actor->id === (int) $listing->user_id);
+        if ($actor->isAdmin() || $actor->hasPermission('marketplace.editOthersListings')) {
+            return true;
+        }
+
+        return $actor->exists && (int) $actor->id === (int) $listing->user_id;
     }
 
     public function purchase(User $actor, Listing $listing): bool
