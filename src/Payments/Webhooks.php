@@ -75,7 +75,12 @@ class Webhooks
         }
 
         $newStatus = self::STATUS_MAP[$rawStatus];
-        $order = Order::where('transaction_id', $transactionId)->first();
+        // Bind the transaction reference to the provider whose secret signed
+        // the payload, so one provider's webhook cannot settle another
+        // provider's order.
+        $order = Order::where('transaction_id', $transactionId)
+            ->where('payment_method', $method)
+            ->first();
 
         if (! $order) {
             return false;
@@ -161,8 +166,15 @@ class Webhooks
     {
         $method = strtolower($method);
 
-        if ($method === 'toyyibpay' && self::environment($settings) === 'production') {
+        // Production never allows simulated payments, regardless of any
+        // per-provider sandbox setting left enabled.
+        if (self::environment($settings) === 'production') {
             return false;
+        }
+
+        // In the sandbox environment ToyyibPay is always simulated.
+        if ($method === 'toyyibpay') {
+            return true;
         }
 
         $value = $settings->get($method . '_sandbox_mode', '1');

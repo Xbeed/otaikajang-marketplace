@@ -141,6 +141,12 @@ otaikajang-marketplace:
   admin:
     page_title: Marketplace dashboard
     page_description: Manage marketplace listings, orders, seller badges, payment environment and private storage.
+    tabs:
+      label: Marketplace admin sections
+      seller_badges: Seller badges
+      environment: Payment environment
+      auto_post: Auto-Post
+      overview: Overview
     environment:
       title: Payment environment
       help: Choose whether ToyyibPay uses simulated sandbox payments or the live gateway. Changes apply to new purchases immediately.
@@ -154,19 +160,22 @@ otaikajang-marketplace:
       saved: Payment environment updated.
       missing_credentials: ToyyibPay user secret key or category code is not configured. Add them under Payments in the extension settings below.
     auto_post:
-      title: Auto-post listings to discussions
-      help: Automatically publish a Flarum discussion when a new marketplace listing is created, using the tags selected below. The discussion links back to the listing.
+      title: Auto-Post settings
+      help: Automatically publish a Flarum discussion when a marketplace listing becomes active, using the tags and label selected below. The discussion links back to the listing.
       badge_on: Enabled
       badge_off: Disabled
-      enable_label: Automatically create a discussion for new listings
+      enable_label: Enable automatic posting of new listings to discussions
+      label_label: Auto-post label
+      label_placeholder: Marketplace listing
+      label_help: Prefix added to auto-posted discussion titles, for example [Marketplace listing] Listing title. Leave blank to use the listing title without a prefix.
       primary_tag_label: Primary tag
       primary_tag_help: Only primary (top-level) tags are listed. The posting user must have permission to start discussions in this tag.
       select_tag: Select a primary tag...
       secondary_tags_label: Secondary tags
       no_secondary_tags: No secondary tags are available yet. Create a secondary tag in Flarum first.
       missing_primary_tag: Select a primary tag before enabling auto-posting.
-      save_button: Save auto-post settings
-      saved: Auto-post settings updated.
+      save_button: Save Auto-Post settings
+      saved: Auto-Post settings updated.
     seller_badges:
       title: Seller badges
       help: Mark sellers as Verified or Trusted to give buyers more confidence. Badges and group ranks appear on listings and seller profiles.

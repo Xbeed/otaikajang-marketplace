@@ -57,7 +57,12 @@ class Storage
     {
         $key = ltrim(trim($key), '/');
 
-        if ($key === '' || str_contains($key, '..') || ! $this->configured()) {
+        if (
+            $key === ''
+            || str_contains($key, '..')
+            || preg_match('/[\x00-\x1F\x7F]/', $key)
+            || ! $this->configured()
+        ) {
             return null;
         }
 
@@ -70,12 +75,18 @@ class Storage
         $secretKey = (string) $this->value('secret_key');
 
         $parts = parse_url($endpoint);
+        $scheme = is_array($parts) && isset($parts['scheme']) ? strtolower((string) $parts['scheme']) : '';
 
-        if (! is_array($parts) || empty($parts['scheme']) || empty($parts['host'])) {
+        if (
+            ! is_array($parts)
+            || ! in_array($scheme, ['http', 'https'], true)
+            || empty($parts['host'])
+            || isset($parts['user'])
+            || isset($parts['pass'])
+        ) {
             return null;
         }
 
-        $scheme = $parts['scheme'];
         $host = $parts['host'];
         $port = isset($parts['port']) ? ':' . $parts['port'] : '';
         $hostHeader = $host . $port;

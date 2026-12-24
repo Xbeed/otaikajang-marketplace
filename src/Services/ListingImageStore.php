@@ -61,6 +61,10 @@ class ListingImageStore
             return;
         }
 
+        if (str_contains($path, '\\')) {
+            return;
+        }
+
         $filename = basename($path);
         $target = $this->directory.DIRECTORY_SEPARATOR.$filename;
 
@@ -73,7 +77,12 @@ class ListingImageStore
     {
         $path = ltrim((string) $path, '/');
 
-        if ($path === '' || str_contains($path, '..')) {
+        if (
+            $path === ''
+            || ! str_starts_with($path, self::DIRECTORY.'/')
+            || str_contains($path, '..')
+            || str_contains($path, '\\')
+        ) {
             return null;
         }
 

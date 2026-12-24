@@ -37,13 +37,15 @@ Default group assignments are seeded by the permission migration and can be chan
 
 ### Auto-posting listings as Flarum discussions
 
-From **Admin → Extensions → Marketplace → Auto-post listings to discussions**, an admin can enable automatic creation of a Flarum discussion whenever a new listing is created, choose a **primary tag**, and select any number of **secondary tags**. The generated discussion:
+From **Admin → Extensions → Marketplace → Auto-Post** (formerly *Auto-post listings to discussions*), an admin can enable automatic creation of a Flarum discussion whenever a new listing is created, choose a **primary tag**, and select any number of **secondary tags**. The generated discussion:
 
 - uses the listing title as the discussion title,
 - has a first post with the description, price, type, and a link back to `/marketplace/listing/{id}`,
 - is tagged with the configured primary and secondary tags (respecting each tag's `startDiscussion` permission for the posting user),
 - records a `discussionTagged` event post and updates tag discussion counts,
 - stores its ID in `listings.discussion_id` (exposed as `discussionId` in the API).
+
+The discussion title may include an optional prefix set by the **Auto-Post label** (default: `[Marketplace listing] `).
 
 ### Payments
 - **Global Production / Sandbox switch** in Admin → Extensions → Marketplace → *Payment environment*:
@@ -120,7 +122,7 @@ php flarum cache:clear
    - Optionally enable **Use ToyyibPay dev (test) gateway** to send bills to `dev.toyyibpay.com` with dev credentials while testing.
 4. Set **Store currency** (default `MYR`) and optionally the ToyyibPay / CHIP webhook secrets for JSON HMAC webhooks.
 5. Configure **Private storage** (endpoint, bucket, region, access key, secret key) if you serve paid downloadable files from S3/R2.
-6. In the **Auto-post listings to discussions** panel, optionally enable auto-posting and choose a primary tag plus secondary tags. Create secondary tags in Flarum first if none exist.
+6. In the **Auto-Post** panel, optionally enable auto-posting and choose a primary tag plus secondary tags. Create secondary tags in Flarum first if none exist.
 7. Adjust **Admin → Permissions → Marketplace** to control who can view the marketplace, submit listings, and edit others' listings.
 8. In **Seller badges**, tick **Verified** and/or **Trusted** for sellers and click **Save badges**. Badges and visible group/rank labels are shown on the marketplace grid, listing detail pages, and each seller's profile marketplace page.
 9. Listing gallery images are public under `public/assets/marketplace-images`; keep the directory writable by the web server. Private paid downloads continue to use the separate **Private storage** settings.

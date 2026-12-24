@@ -3,8 +3,8 @@
 namespace Otaikajang\Marketplace\Api\Controllers;
 
 use Laminas\Diactoros\Response\EmptyResponse;
-use Laminas\Diactoros\Response\JsonResponse;
 use Otaikajang\Marketplace\Models\File;
+use Otaikajang\Marketplace\Models\Listing;
 use Otaikajang\Marketplace\Services\ListingImageStore;
 use Psr\Http\Message\ResponseInterface;
 use Psr\Http\Message\ServerRequestInterface;
@@ -31,7 +31,7 @@ class ListingImageDeleteController extends AbstractApiController
             return $this->error(404, 'not_found', 'Image not found.');
         }
 
-        $listing = $file->listing;
+        $listing = $file->listing_id ? Listing::whereVisibleTo($actor)->find($file->listing_id) : null;
         $allowed = $actor->isAdmin()
             || $actor->hasPermission('marketplace.editOthersListings')
             || ($listing && (int) $actor->id === (int) $listing->user_id);

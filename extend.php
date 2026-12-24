@@ -145,6 +145,7 @@ return [
         ->default('marketplace_currency', 'MYR')
         ->default('marketplace_environment', 'sandbox')
         ->default('marketplace_auto_discussion', false)
+        ->default('marketplace_auto_discussion_label', 'Marketplace listing')
         ->default('marketplace_primary_tag_id', '')
         ->default('marketplace_secondary_tag_ids', '')
         ->default('toyyibpay_sandbox_mode', true)

@@ -47,6 +47,7 @@ export default class MarketplaceAdminDashboard extends Component {
 
     this.loading = true;
     this.error = null;
+    this.activeTab = 'seller_badges';
     this.savingEnvironment = false;
     this.environmentError = null;
     this.environmentSaved = false;
@@ -233,6 +234,7 @@ export default class MarketplaceAdminDashboard extends Component {
   currentAutoPostSettings() {
     return {
       enabled: Boolean(app.data.settings?.marketplace_auto_discussion),
+      label: String(app.data.settings?.marketplace_auto_discussion_label ?? 'Marketplace listing'),
       primaryTagId: String(app.data.settings?.marketplace_primary_tag_id ?? ''),
       secondaryTagIds: String(app.data.settings?.marketplace_secondary_tag_ids ?? '')
         .split(',')
@@ -242,39 +244,53 @@ export default class MarketplaceAdminDashboard extends Component {
   }
 
   async saveAutoPost() {
-    if (!this.autoPost.enabled || this.autoPost.primaryTagId) {
-      this.savingAutoPost = true;
-      this.autoPostError = null;
+    if (this.savingAutoPost) {
+      return;
+    }
+
+    if (this.autoPost.enabled && !this.autoPost.primaryTagId) {
       this.autoPostSaved = false;
+      this.autoPostError = null;
       m.redraw();
 
-      const values = {
-        marketplace_auto_discussion: !!this.autoPost.enabled,
-        marketplace_primary_tag_id: this.autoPost.primaryTagId,
-        marketplace_secondary_tag_ids: this.autoPost.secondaryTagIds.join(','),
-      };
+      return;
+    }
 
-      try {
-        await app.request({
-          method: 'POST',
-          url: apiUrl() + '/settings',
-          body: values,
-        });
+    this.savingAutoPost = true;
+    this.autoPostError = null;
+    this.autoPostSaved = false;
+    m.redraw();
 
-        Object.assign(app.data.settings, values);
-        this.autoPostSaved = true;
-      } catch (error) {
-        this.autoPostError = error;
-      } finally {
-        this.savingAutoPost = false;
-        m.redraw();
-      }
+    const label = String(this.autoPost.label || '').trim();
+    const values = {
+      marketplace_auto_discussion: !!this.autoPost.enabled,
+      marketplace_auto_discussion_label: label,
+      marketplace_primary_tag_id: this.autoPost.primaryTagId,
+      marketplace_secondary_tag_ids: this.autoPost.secondaryTagIds.join(','),
+    };
+
+    try {
+      await app.request({
+        method: 'POST',
+        url: apiUrl() + '/settings',
+        body: values,
+      });
+
+      Object.assign(app.data.settings, values);
+      this.autoPost = { ...this.autoPost, label };
+      this.autoPostSaved = true;
+    } catch (error) {
+      this.autoPostError = error;
+    } finally {
+      this.savingAutoPost = false;
+      m.redraw();
     }
   }
 
   autoPostPanel() {
     const primaryTags = this.tags.filter((tag) => tag.isPrimary);
     const secondaryTags = this.tags.filter((tag) => !tag.isPrimary);
+    const needsPrimaryTag = this.autoPost.enabled && !this.autoPost.primaryTagId;
 
     return (
       <section className="MarketplaceAdminPanel MarketplaceAutoPostPanel">
@@ -306,81 +322,106 @@ export default class MarketplaceAdminDashboard extends Component {
           <span>{app.translator.trans('otaikajang-marketplace.admin.auto_post.enable_label')}</span>
         </label>
 
-        {this.autoPost.enabled ? (
-          <div className="MarketplaceAutoPost-fields">
-            <div className="Form-group">
-              <label for="marketplace-primary-tag">
-                {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_label')}
-              </label>
-              <select
-                id="marketplace-primary-tag"
-                className="FormControl"
-                value={this.autoPost.primaryTagId}
-                onchange={(event) => {
-                  this.autoPost.primaryTagId = event.target.value;
-                  this.autoPostSaved = false;
-                  m.redraw();
-                }}
-              >
-                <option value="">{app.translator.trans('otaikajang-marketplace.admin.auto_post.select_tag')}</option>
-                {primaryTags.map((tag) => (
-                  <option key={tag.id} value={tag.id}>
-                    {tag.name}
-                  </option>
-                ))}
-              </select>
-              <p className="helpText">
-                {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_help')}
-              </p>
-            </div>
-
-            <div className="Form-group">
-              <label>{app.translator.trans('otaikajang-marketplace.admin.auto_post.secondary_tags_label')}</label>
-              {secondaryTags.length ? (
-                <div className="MarketplaceAutoPost-tagList">
-                  {secondaryTags.map((tag) => (
-                    <label key={tag.id} className="MarketplaceAutoPost-tagOption">
-                      <input
-                        type="checkbox"
-                        checked={this.autoPost.secondaryTagIds.indexOf(tag.id) !== -1}
-                        onchange={(event) => {
-                          const checked = event.target.checked;
-                          const ids = this.autoPost.secondaryTagIds.filter((id) => id !== tag.id);
-                          if (checked) ids.push(tag.id);
-                          this.autoPost.secondaryTagIds = ids;
-                          this.autoPostSaved = false;
-                          m.redraw();
-                        }}
-                      />
-                      <span>{tag.name}</span>
-                    </label>
-                  ))}
-                </div>
-              ) : (
-                <p className="helpText">
-                  {app.translator.trans('otaikajang-marketplace.admin.auto_post.no_secondary_tags')}
-                </p>
+        <div className="MarketplaceAutoPost-fields">
+          <div className="Form-group">
+            <label for="marketplace-auto-post-label">
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.label_label')}
+            </label>
+            <input
+              id="marketplace-auto-post-label"
+              className="FormControl"
+              type="text"
+              maxlength="60"
+              value={this.autoPost.label}
+              placeholder={extractText(
+                app.translator.trans('otaikajang-marketplace.admin.auto_post.label_placeholder')
               )}
-            </div>
-
-            {this.autoPost.enabled && !this.autoPost.primaryTagId ? (
-              <Alert type="warning" dismissible={false}>
-                {app.translator.trans('otaikajang-marketplace.admin.auto_post.missing_primary_tag')}
-              </Alert>
-            ) : null}
-
-            <div className="MarketplaceEnvironmentPanel-actions">
-              <Button
-                className="Button Button--primary"
-                loading={this.savingAutoPost}
-                disabled={this.savingAutoPost}
-                onclick={() => this.saveAutoPost()}
-              >
-                {app.translator.trans('otaikajang-marketplace.admin.auto_post.save_button')}
-              </Button>
-            </div>
+              oninput={(event) => {
+                this.autoPost.label = event.target.value;
+                this.autoPostSaved = false;
+                this.autoPostError = null;
+              }}
+            />
+            <p className="helpText">
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.label_help')}
+            </p>
           </div>
-        ) : null}
+
+          <div className="Form-group">
+            <label for="marketplace-primary-tag">
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_label')}
+            </label>
+            <select
+              id="marketplace-primary-tag"
+              className="FormControl"
+              value={this.autoPost.primaryTagId}
+              onchange={(event) => {
+                this.autoPost.primaryTagId = event.target.value;
+                this.autoPostSaved = false;
+                this.autoPostError = null;
+                m.redraw();
+              }}
+            >
+              <option value="">{app.translator.trans('otaikajang-marketplace.admin.auto_post.select_tag')}</option>
+              {primaryTags.map((tag) => (
+                <option key={tag.id} value={tag.id}>
+                  {tag.name}
+                </option>
+              ))}
+            </select>
+            <p className="helpText">
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.primary_tag_help')}
+            </p>
+          </div>
+
+          <div className="Form-group">
+            <label>{app.translator.trans('otaikajang-marketplace.admin.auto_post.secondary_tags_label')}</label>
+            {secondaryTags.length ? (
+              <div className="MarketplaceAutoPost-tagList">
+                {secondaryTags.map((tag) => (
+                  <label key={tag.id} className="MarketplaceAutoPost-tagOption">
+                    <input
+                      type="checkbox"
+                      checked={this.autoPost.secondaryTagIds.indexOf(tag.id) !== -1}
+                      onchange={(event) => {
+                        const checked = event.target.checked;
+                        const ids = this.autoPost.secondaryTagIds.filter((id) => id !== tag.id);
+                        if (checked) ids.push(tag.id);
+                        this.autoPost.secondaryTagIds = ids;
+                        this.autoPostSaved = false;
+                        this.autoPostError = null;
+                        m.redraw();
+                      }}
+                    />
+                    <span>{tag.name}</span>
+                  </label>
+                ))}
+              </div>
+            ) : (
+              <p className="helpText">
+                {app.translator.trans('otaikajang-marketplace.admin.auto_post.no_secondary_tags')}
+              </p>
+            )}
+          </div>
+
+          {needsPrimaryTag ? (
+            <Alert type="warning" dismissible={false}>
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.missing_primary_tag')}
+            </Alert>
+          ) : null}
+
+          <div className="MarketplaceEnvironmentPanel-actions">
+            <Button
+              type="button"
+              className="Button Button--primary"
+              loading={this.savingAutoPost}
+              disabled={this.savingAutoPost || needsPrimaryTag}
+              onclick={() => this.saveAutoPost()}
+            >
+              {app.translator.trans('otaikajang-marketplace.admin.auto_post.save_button')}
+            </Button>
+          </div>
+        </div>
 
         {this.autoPostSaved ? (
           <Alert type="success" dismissible={false}>
@@ -613,29 +654,60 @@ export default class MarketplaceAdminDashboard extends Component {
     }
   }
 
-  view() {
-    if (this.loading) {
-      return <LoadingIndicator display="block" />;
-    }
+  tabs() {
+    const tabs = [
+      ['seller_badges', 'tabs.seller_badges'],
+      ['environment', 'tabs.environment'],
+      ['auto_post', 'tabs.auto_post'],
+      ['overview', 'tabs.overview'],
+    ];
 
-    if (this.error) {
-      return <Placeholder text={errorText(this.error)} />;
-    }
+    return (
+      <nav
+        className="MarketplaceAdminTabs"
+        role="tablist"
+        aria-label={extractText(app.translator.trans('otaikajang-marketplace.admin.tabs.label'))}
+      >
+        {tabs.map(([key, labelKey]) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            id={`marketplace-admin-tab-${key}`}
+            aria-controls={`marketplace-admin-panel-${key}`}
+            aria-selected={this.activeTab === key ? 'true' : 'false'}
+            className={`MarketplaceAdminTab${this.activeTab === key ? ' is-active' : ''}`}
+            onclick={() => {
+              this.activeTab = key;
+              m.redraw();
+            }}
+          >
+            {app.translator.trans(`otaikajang-marketplace.admin.${labelKey}`)}
+          </button>
+        ))}
+      </nav>
+    );
+  }
 
+  tabPanel(key, content) {
+    return (
+      <div
+        id={`marketplace-admin-panel-${key}`}
+        className="MarketplaceAdminTabPanel"
+        role="tabpanel"
+        aria-labelledby={`marketplace-admin-tab-${key}`}
+      >
+        {content}
+      </div>
+    );
+  }
+
+  overviewPanel() {
     const recentListings = this.listings.slice(0, 8);
     const recentOrders = this.orders.slice(0, 8);
 
     return (
-      <div className="MarketplaceAdminDashboard">
-        <div className="MarketplaceAdminDashboard-header">
-          <h2>{app.translator.trans('otaikajang-marketplace.admin.page_title')}</h2>
-          <p className="helpText">{app.translator.trans('otaikajang-marketplace.admin.page_description')}</p>
-        </div>
-
-        {this.environmentPanel()}
-        {this.autoPostPanel()}
-        {this.sellerBadgesPanel()}
-
+      <div className="MarketplaceAdminOverview">
         <div className="MarketplaceAdminDashboard-stats">
           <div className="MarketplaceStat" data-stat="listings">
             <span className="MarketplaceStat-value">{this.stats.listings}</span>
@@ -732,6 +804,36 @@ export default class MarketplaceAdminDashboard extends Component {
             )}
           </section>
         </div>
+      </div>
+    );
+  }
+
+  view() {
+    if (this.loading) {
+      return <LoadingIndicator display="block" />;
+    }
+
+    if (this.error) {
+      return <Placeholder text={errorText(this.error)} />;
+    }
+
+    return (
+      <div className="MarketplaceAdminDashboard">
+        <div className="MarketplaceAdminDashboard-header">
+          <h2>{app.translator.trans('otaikajang-marketplace.admin.page_title')}</h2>
+          <p className="helpText">{app.translator.trans('otaikajang-marketplace.admin.page_description')}</p>
+        </div>
+
+        {this.tabs()}
+
+        {this.activeTab === 'seller_badges'
+          ? this.tabPanel('seller_badges', this.sellerBadgesPanel())
+          : null}
+        {this.activeTab === 'environment'
+          ? this.tabPanel('environment', this.environmentPanel())
+          : null}
+        {this.activeTab === 'auto_post' ? this.tabPanel('auto_post', this.autoPostPanel()) : null}
+        {this.activeTab === 'overview' ? this.tabPanel('overview', this.overviewPanel()) : null}
       </div>
     );
   }

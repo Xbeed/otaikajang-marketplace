@@ -194,6 +194,17 @@ class Listing extends AbstractDatabaseResource
         return $model->refresh();
     }
 
+    public function updated(object $model, Context $context): ?object
+    {
+        if ($model instanceof ListingModel) {
+            // A draft listing may be published (made active) after creation;
+            // create its discussion once it becomes publicly visible.
+            $this->publisher->publish($model, $context->getActor());
+        }
+
+        return $model->refresh();
+    }
+
     public function deleting(object $model, Context $context): void
     {
         if (! $model instanceof ListingModel) {

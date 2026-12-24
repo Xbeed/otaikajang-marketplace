@@ -41,6 +41,17 @@ class AutoDiscussionPublisher
             return null;
         }
 
+        // Only active listings are published; drafts must not leak into public
+        // discussions before the owner publishes the listing.
+        if ($listing->status !== 'active') {
+            return null;
+        }
+
+        // Never create a second discussion for a listing that already has one.
+        if (! empty($listing->discussion_id)) {
+            return null;
+        }
+
         $primaryId = (int) $this->settings->get('marketplace_primary_tag_id', 0);
         $secondaryIds = $this->parseIds((string) $this->settings->get('marketplace_secondary_tag_ids', ''));
 
@@ -69,6 +80,10 @@ class AutoDiscussionPublisher
         $baseUrl = rtrim((string) $this->config->url(), '/');
         $listingUrl = $baseUrl.'/marketplace/listing/'.$listing->id;
         $currency = (string) $this->settings->get('marketplace_currency', 'MYR');
+        $label = $this->label();
+        $title = $label !== '' ? '['.$label.'] '.$listing->title : (string) $listing->title;
+        $title = trim(preg_replace('/\s+/u', ' ', $title) ?? $title);
+        $title = mb_substr($title !== '' ? $title : 'Marketplace listing', 0, 255);
 
         $content = sprintf(
             "### %s\n\n%s\n\n**Price:** %s %s  \n**Type:** %s  \n\n[View this listing in the marketplace](%s)",
@@ -81,7 +96,7 @@ class AutoDiscussionPublisher
         );
 
         try {
-            $discussion = Discussion::start($listing->title, $actor);
+            $discussion = Discussion::start($title, $actor);
             $discussion->save();
             $this->dispatchEvents($discussion, $actor);
 
@@ -113,6 +128,14 @@ class AutoDiscussionPublisher
 
             return null;
         }
+    }
+
+    protected function label(): string
+    {
+        $raw = (string) $this->settings->get('marketplace_auto_discussion_label', 'Marketplace listing');
+        $label = trim(preg_replace('/\s+/u', ' ', strip_tags($raw)) ?? '');
+
+        return mb_substr($label, 0, 60);
     }
 
     protected function parseIds(string $raw): array

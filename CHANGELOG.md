@@ -38,6 +38,34 @@
 - Legacy marketplace discussions migration now uses a UUID `listing_id` so the foreign key matches `marketplace_listings.id`.
 - Auto-created discussions now set `first_post_id`, `last_post_id` and post timestamps correctly.
 
+## [1.2.1] - 2026-12-24
+
+### Removed
+- Seeded **"Auto-Post Test"** dummy listings ("Auto-post Test: Malaysian Freelance Kit", "Freelance Proposal Pack", "Brand Style Guide"), their discussions and posts, and gallery file records.
+
+### Admin dashboard tab redesign
+- Replaced the stacked `environmentPanel()`, `autoPostPanel()`, `sellerBadgesPanel()` layout with a **Tabs** navigation: **Seller badges**, then **Payment environment**, then **Auto-Post**, then an **Overview** grid (statistics + recent listings/orders).
+- Seller badges management now appears in the tab *below* the page description and *above* **Payment environment**.
+
+### Auto-Post settings (new **Auto-Post** tab)
+- Dedicated tab with:
+  - Enable / disable toggle,
+  - Primary tag dropdown,
+  - Secondary tag checkboxes,
+  - Customizable label input (`marketplace_auto_discussion_label`, default "Marketplace listing"),
+  - Save state.
+- Admin can enable/disable auto-posting and rename the auto-post label.
+
+### Security hardening
+- Production mode now blocks ToyyibPay simulated payments even when per-provider sandbox mode is left enabled.
+- `Storage::presignedUrl()` validates URL components (scheme http/https, host present, no user/pass, no backslashes).
+- `ListingImageStore::store()` rejects paths containing backslashes.
+- `OrderDownloadsController` excludes listing images from download lists.
+- `AutoDiscussionPublisher` only publishes active listings that lack an existing discussion and prefixes titles with the configured label.
+
+### Cleanup
+- Deleted all "Auto-Post Test" rows from `otai_stgmarketplace_listings`, `otai_stgdiscussions`, `otai_stgposts`, and removed linked discussion/user/tag entries.
+
 ## [1.0.0] - 2026-12-22
 
 ### Added

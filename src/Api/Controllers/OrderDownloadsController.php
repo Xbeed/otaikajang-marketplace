@@ -35,6 +35,7 @@ class OrderDownloadsController extends AbstractApiController
         }
 
         $files = File::where('listing_id', $order->listing_id)
+            ->where('is_listing_image', false)
             ->orderByDesc('is_primary')
             ->orderBy('name')
             ->get();
