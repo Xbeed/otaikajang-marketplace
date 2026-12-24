@@ -24,6 +24,7 @@ class File extends AbstractModel
         'listing_id' => 'string',
         'uploader_id' => 'integer',
         'is_primary' => 'boolean',
+        'is_listing_image' => 'boolean',
         'size' => 'integer',
     ];
 
@@ -34,6 +35,7 @@ class File extends AbstractModel
         'path',
         'mime_type',
         'is_primary',
+        'is_listing_image',
     ];
 
     public function listing(): BelongsTo

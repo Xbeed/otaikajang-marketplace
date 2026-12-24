@@ -61,7 +61,7 @@ export default class DashboardPage extends Page {
 
     try {
       const [listingsPayload, ordersPayload] = await Promise.all([
-        apiGet('/listings?include=user&sort=-createdAt&page[limit]=100'),
+        apiGet('/listings?include=user,files&sort=-createdAt&page[limit]=100'),
         apiGet('/orders?include=listing&sort=-createdAt&page[limit]=100'),
       ]);
 

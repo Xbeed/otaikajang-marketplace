@@ -150,6 +150,71 @@
   }
 }
 
+.MarketplaceSellerBadges {
+  &-Panel {
+    margin-bottom: 20px;
+  }
+
+  &-tableWrap {
+    margin-top: 12px;
+    overflow-x: auto;
+  }
+
+  &-Table {
+    min-width: 720px;
+
+    td {
+      vertical-align: top;
+    }
+
+    .helpText {
+      margin: 2px 0 0;
+    }
+  }
+
+  &-check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  &-actions {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  &-saved {
+    font-size: 12px;
+    color: @mp-admin-accent;
+  }
+}
+
+.MarketplaceSellerBadgeTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--control-bg);
+  color: var(--muted-color);
+
+  &--verified {
+    background: fade(@mp-admin-accent, 16%);
+    color: darken(@mp-admin-accent, 8%);
+  }
+
+  &--trusted {
+    background: fade(#f59f00, 20%);
+    color: #b35c00;
+  }
+}
+
 .MarketplaceAdminPanel {
   padding: 16px;
   background: var(--body-bg);

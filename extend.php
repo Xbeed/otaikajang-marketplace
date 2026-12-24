@@ -3,7 +3,11 @@
 use Flarum\Extend;
 use Flarum\User\User;
 use Illuminate\Database\Eloquent\Builder;
+use Otaikajang\Marketplace\Api\Controllers\AdminSellerUpdateController;
+use Otaikajang\Marketplace\Api\Controllers\AdminSellersController;
 use Otaikajang\Marketplace\Api\Controllers\DownloadController;
+use Otaikajang\Marketplace\Api\Controllers\ListingImageDeleteController;
+use Otaikajang\Marketplace\Api\Controllers\ListingImagesController;
 use Otaikajang\Marketplace\Api\Controllers\OrderDownloadsController;
 use Otaikajang\Marketplace\Api\Controllers\PurchaseController;
 use Otaikajang\Marketplace\Api\Controllers\SandboxCompleteController;
@@ -27,6 +31,19 @@ return [
                 ->get(fn ($model, \Tobyz\JsonApiServer\Context $context) => $context->getActor()->can('create', new \Otaikajang\Marketplace\Models\Listing())),
             \Flarum\Api\Schema\Boolean::make('canEditOthersListings')
                 ->get(fn ($model, \Tobyz\JsonApiServer\Context $context) => $context->getActor()->hasPermission('marketplace.editOthersListings')),
+        ]),
+
+    (new Extend\ApiResource(\Flarum\Api\Resource\UserResource::class))
+        ->fields(fn () => [
+            \Flarum\Api\Schema\Boolean::make('marketplaceVerified')
+                ->description('Whether an administrator has verified this seller.')
+                ->get(fn ($user) => (bool) $user->marketplace_verified),
+            \Flarum\Api\Schema\Boolean::make('marketplaceTrusted')
+                ->description('Whether an administrator has marked this seller as trusted.')
+                ->get(fn ($user) => (bool) $user->marketplace_trusted),
+            \Flarum\Api\Schema\Arr::make('marketplaceGroups')
+                ->description('Visible group/rank labels for this seller.')
+                ->get(fn ($user) => app(\Otaikajang\Marketplace\Services\SellerInfo::class)->groupNames($user)),
         ]),
 
     // Policies
@@ -91,7 +108,11 @@ return [
         ->post('/marketplace/webhooks/{method}', 'marketplace.webhook', WebhookController::class)
         ->post('/marketplace/orders/{id}/sandbox-complete', 'marketplace.sandbox-complete', SandboxCompleteController::class)
         ->get('/marketplace/orders/{id}/downloads', 'marketplace.order-downloads', OrderDownloadsController::class)
-        ->get('/marketplace/downloads/{id}', 'marketplace.download', DownloadController::class),
+        ->get('/marketplace/downloads/{id}', 'marketplace.download', DownloadController::class)
+        ->post('/marketplace/listings/{id}/images', 'marketplace.listing.images.store', ListingImagesController::class)
+        ->delete('/marketplace/images/{id}', 'marketplace.images.delete', ListingImageDeleteController::class)
+        ->get('/marketplace/admin/sellers', 'marketplace.admin.sellers', AdminSellersController::class)
+        ->post('/marketplace/admin/sellers/{id}', 'marketplace.admin.sellers.update', AdminSellerUpdateController::class),
 
     // Webhooks authenticate with an HMAC signature, not a browser session.
     (new Extend\Csrf())

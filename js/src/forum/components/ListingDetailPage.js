@@ -4,6 +4,7 @@ import PageStructure from 'flarum/forum/components/PageStructure';
 import IndexSidebar from 'flarum/forum/components/IndexSidebar';
 import Alert from 'flarum/common/components/Alert';
 import Button from 'flarum/common/components/Button';
+import Link from 'flarum/common/components/Link';
 import LinkButton from 'flarum/common/components/LinkButton';
 import LoadingIndicator from 'flarum/common/components/LoadingIndicator';
 import Placeholder from 'flarum/common/components/Placeholder';
@@ -18,9 +19,9 @@ import {
   formatDate,
   formatPrice,
   indexIncluded,
-  parseFileResource,
   parseListing,
 } from '../helpers/api';
+import SellerBadges from './SellerBadges';
 
 export default class ListingDetailPage extends Page {
   oninit(vnode) {
@@ -36,6 +37,7 @@ export default class ListingDetailPage extends Page {
     this.deleteArmed = false;
     this.actionError = null;
     this.paymentMethod = 'toyyibpay';
+    this.activeImageIndex = 0;
 
     this.loadListing();
   }
@@ -63,9 +65,8 @@ export default class ListingDetailPage extends Page {
       const included = indexIncluded(payload);
 
       this.listing = parseListing(payload.data, included);
-      this.files = (payload.included || [])
-        .filter((resource) => resource.type === 'files')
-        .map(parseFileResource);
+      this.files = this.listing.attachedFiles;
+      this.activeImageIndex = 0;
 
       app.setTitle(this.listing.title);
     } catch (error) {
@@ -223,7 +224,9 @@ export default class ListingDetailPage extends Page {
                 <span className="MarketplaceListing-price">{formatPrice(listing.price)}</span>
                 <span>
                   {app.translator.trans('otaikajang-marketplace.forum.listing.seller_label')}:{' '}
-                  {listing.sellerName || '—'}
+                  <Link href={app.route('user', { username: listing.sellerSlug || listing.sellerName })}>
+                    {listing.sellerName || '-'}
+                  </Link>
                 </span>
                 <span>
                   {app.translator.trans('otaikajang-marketplace.forum.listing.listed_label')}:{' '}
@@ -231,6 +234,73 @@ export default class ListingDetailPage extends Page {
                 </span>
               </div>
             </div>
+
+            {listing.images.length ? (
+              <section className="MarketplaceGallery">
+                <div className="MarketplaceGallery-main">
+                  <img
+                    src={listing.images[this.activeImageIndex]?.url || listing.images[0].url}
+                    alt={listing.title}
+                  />
+                </div>
+                {listing.images.length > 1 ? (
+                  <div className="MarketplaceGallery-thumbs">
+                    {listing.images.map((image, index) => (
+                      <button
+                        type="button"
+                        key={image.id}
+                        className={`MarketplaceGallery-thumb ${index === this.activeImageIndex ? 'is-active' : ''}`}
+                        onclick={() => {
+                          this.activeImageIndex = index;
+                          m.redraw();
+                        }}
+                      >
+                        <img src={image.url} alt={`${listing.title} ${index + 1}`} />
+                      </button>
+                    ))}
+                  </div>
+                ) : null}
+              </section>
+            ) : null}
+
+            <section className="MarketplaceListing-section MarketplaceListing-seller">
+              <h2>{app.translator.trans('otaikajang-marketplace.forum.listing.seller_title')}</h2>
+              <div className="MarketplaceSellerCard">
+                {listing.sellerAvatarUrl ? (
+                  <img className="MarketplaceSellerCard-avatar" src={listing.sellerAvatarUrl} alt={listing.sellerName || ''} />
+                ) : (
+                  <span className="MarketplaceSellerCard-avatar MarketplaceSellerCard-avatar--fallback">
+                    <i className="fas fa-user" />
+                  </span>
+                )}
+                <div className="MarketplaceSellerCard-info">
+                  <Link
+                    className="MarketplaceSellerCard-name"
+                    href={app.route('user', { username: listing.sellerSlug || listing.sellerName })}
+                  >
+                    {listing.sellerName || '-'}
+                  </Link>
+                  <SellerBadges
+                    groups={listing.sellerGroups}
+                    verified={listing.sellerVerified}
+                    trusted={listing.sellerTrusted}
+                  />
+                  {listing.sellerJoinedAt ? (
+                    <span className="MarketplaceSellerCard-since">
+                      {app.translator.trans('otaikajang-marketplace.forum.listing.seller_since', {
+                        date: formatDate(listing.sellerJoinedAt),
+                      })}
+                    </span>
+                  ) : null}
+                  <Link
+                    className="MarketplaceSellerCard-listings"
+                    href={app.route('user.marketplace', { username: listing.sellerSlug || listing.sellerName })}
+                  >
+                    {app.translator.trans('otaikajang-marketplace.forum.listing.seller_listings_link')}
+                  </Link>
+                </div>
+              </div>
+            </section>
 
             {this.actionError ? (
               <Alert type="error" dismissible={false}>

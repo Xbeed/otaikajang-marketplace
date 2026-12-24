@@ -58,6 +58,10 @@ export default class MarketplaceAdminDashboard extends Component {
     this.autoPostSaved = false;
     this.listings = [];
     this.orders = [];
+    this.sellers = [];
+    this.sellerSaving = {};
+    this.sellerSaved = {};
+    this.sellerErrors = {};
     this.stats = {
       listings: 0,
       orders: 0,
@@ -66,6 +70,160 @@ export default class MarketplaceAdminDashboard extends Component {
     };
 
     this.load();
+  }
+
+  async saveSeller(seller) {
+    if (this.sellerSaving[seller.id]) {
+      return;
+    }
+
+    this.sellerSaving = { ...this.sellerSaving, [seller.id]: true };
+    this.sellerErrors = { ...this.sellerErrors, [seller.id]: null };
+    this.sellerSaved = { ...this.sellerSaved, [seller.id]: false };
+    m.redraw();
+
+    try {
+      const response = await app.request({
+        method: 'POST',
+        url: `${apiUrl()}/marketplace/admin/sellers/${encodeURIComponent(seller.id)}`,
+        body: {
+          verified: !!seller.verified,
+          trusted: !!seller.trusted,
+        },
+        errorHandler: () => {},
+      });
+
+      const data = response?.data;
+
+      if (data) {
+        seller.verified = !!data.verified;
+        seller.trusted = !!data.trusted;
+        seller.groups = Array.isArray(data.groups) ? data.groups : seller.groups;
+        seller.listingCount = Number(data.listingCount ?? seller.listingCount);
+      }
+
+      this.sellerSaved = { ...this.sellerSaved, [seller.id]: true };
+    } catch (error) {
+      this.sellerErrors = { ...this.sellerErrors, [seller.id]: error };
+    } finally {
+      this.sellerSaving = { ...this.sellerSaving, [seller.id]: false };
+      m.redraw();
+    }
+  }
+
+  sellerBadgesPanel() {
+    return (
+      <section className="MarketplaceAdminPanel MarketplaceSellerBadgesPanel">
+        <div className="MarketplaceEnvironmentPanel-header">
+          <div>
+            <h3>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.title')}</h3>
+            <p className="helpText">
+              {app.translator.trans('otaikajang-marketplace.admin.seller_badges.help')}
+            </p>
+          </div>
+        </div>
+
+        {this.sellers.length ? (
+          <div className="MarketplaceSellerBadges-tableWrap">
+            <table className="MarketplaceAdminTable MarketplaceSellerBadgesTable">
+              <thead>
+                <tr>
+                  <th>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.username')}</th>
+                  <th>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.groups')}</th>
+                  <th>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.listings')}</th>
+                  <th>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.verified')}</th>
+                  <th>{app.translator.trans('otaikajang-marketplace.admin.seller_badges.trusted')}</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {this.sellers.map((seller) => {
+                  const saving = !!this.sellerSaving[seller.id];
+                  const saved = !!this.sellerSaved[seller.id];
+                  const error = this.sellerErrors[seller.id];
+
+                  return (
+                    <tr key={seller.id}>
+                      <td>
+                        <strong>{seller.displayName || seller.username}</strong>
+                        <div className="helpText">@{seller.username}</div>
+                      </td>
+                      <td>{seller.groups?.length ? seller.groups.join(', ') : '—'}</td>
+                      <td>{seller.listingCount ?? 0}</td>
+                      <td>
+                        <label className="MarketplaceSellerBadges-check">
+                          <input
+                            type="checkbox"
+                            checked={!!seller.verified}
+                            disabled={saving}
+                            onchange={(event) => {
+                              seller.verified = event.target.checked;
+                              this.sellerSaved = { ...this.sellerSaved, [seller.id]: false };
+                              m.redraw();
+                            }}
+                          />
+                          <span className="MarketplaceSellerBadgeTag MarketplaceSellerBadgeTag--verified">
+                            <i className="fas fa-circle-check" />{' '}
+                            {app.translator.trans('otaikajang-marketplace.admin.seller_badges.verified')}
+                          </span>
+                        </label>
+                      </td>
+                      <td>
+                        <label className="MarketplaceSellerBadges-check">
+                          <input
+                            type="checkbox"
+                            checked={!!seller.trusted}
+                            disabled={saving}
+                            onchange={(event) => {
+                              seller.trusted = event.target.checked;
+                              this.sellerSaved = { ...this.sellerSaved, [seller.id]: false };
+                              m.redraw();
+                            }}
+                          />
+                          <span className="MarketplaceSellerBadgeTag MarketplaceSellerBadgeTag--trusted">
+                            <i className="fas fa-handshake-angle" />{' '}
+                            {app.translator.trans('otaikajang-marketplace.admin.seller_badges.trusted')}
+                          </span>
+                        </label>
+                      </td>
+                      <td>
+                        <div className="MarketplaceSellerBadges-actions">
+                          <Button
+                            type="button"
+                            className="Button Button--primary"
+                            loading={saving}
+                            disabled={saving}
+                            onclick={() => this.saveSeller(seller)}
+                          >
+                            {saving
+                              ? app.translator.trans('otaikajang-marketplace.admin.seller_badges.saving')
+                              : app.translator.trans('otaikajang-marketplace.admin.seller_badges.save_button')}
+                          </Button>
+                          {saved && !saving ? (
+                            <span className="MarketplaceSellerBadges-saved">
+                              {app.translator.trans('otaikajang-marketplace.admin.seller_badges.saved')}
+                            </span>
+                          ) : null}
+                        </div>
+                        {error ? (
+                          <Alert type="error" dismissible={false}>
+                            {errorText(error)}
+                          </Alert>
+                        ) : null}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <Placeholder
+            text={extractText(app.translator.trans('otaikajang-marketplace.admin.seller_badges.no_sellers'))}
+          />
+        )}
+      </section>
+    );
   }
 
   currentEnvironment() {
@@ -370,11 +528,23 @@ export default class MarketplaceAdminDashboard extends Component {
     m.redraw();
 
     try {
-      const [listingsPayload, ordersPayload, tagsPayload] = await Promise.all([
+      const [listingsPayload, ordersPayload, tagsPayload, sellersPayload] = await Promise.all([
         apiGet('/listings?include=user&sort=-createdAt&page[limit]=100'),
         apiGet('/orders?include=listing,user&sort=-createdAt&page[limit]=100'),
         apiGet('/tags?page[limit]=100').catch(() => ({ data: [] })),
+        apiGet('/marketplace/admin/sellers').catch(() => ({ data: [] })),
       ]);
+
+      this.sellers = (sellersPayload?.data || []).map((seller) => ({
+        id: String(seller.id),
+        username: seller.username || '',
+        displayName: seller.displayName || seller.username || '',
+        avatarUrl: seller.avatarUrl || null,
+        groups: Array.isArray(seller.groups) ? seller.groups : [],
+        verified: !!seller.verified,
+        trusted: !!seller.trusted,
+        listingCount: Number(seller.listingCount ?? 0),
+      }));
 
       this.tags = (tagsPayload.data || []).map((resource) => ({
         id: String(resource.id),
@@ -464,6 +634,7 @@ export default class MarketplaceAdminDashboard extends Component {
 
         {this.environmentPanel()}
         {this.autoPostPanel()}
+        {this.sellerBadgesPanel()}
 
         <div className="MarketplaceAdminDashboard-stats">
           <div className="MarketplaceStat" data-stat="listings">

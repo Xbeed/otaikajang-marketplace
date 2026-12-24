@@ -3,6 +3,7 @@ import Component from 'flarum/common/Component';
 import Link from 'flarum/common/components/Link';
 import LinkButton from 'flarum/common/components/LinkButton';
 import Placeholder from 'flarum/common/components/Placeholder';
+import SellerBadges from './SellerBadges';
 import { formatPrice } from '../helpers/api';
 
 export default class ListingGrid extends Component {
@@ -18,6 +19,12 @@ export default class ListingGrid extends Component {
         <div className="Marketplace-grid">
           {listings.map((listing) => (
             <article className="Marketplace-card" data-listing-id={listing.id}>
+              {listing.images?.length ? (
+                <div className="Marketplace-card-image">
+                  <img src={listing.images[0].url} alt={listing.title} loading="lazy" />
+                </div>
+              ) : null}
+
               <div className="Marketplace-card-badges">
                 <span className={`Marketplace-badge Marketplace-badge--${listing.status}`}>
                   {app.translator.trans(`otaikajang-marketplace.forum.index.badge_${listing.status}`)}
@@ -36,11 +43,18 @@ export default class ListingGrid extends Component {
               <div className="Marketplace-card-meta">
                 <span className="Marketplace-card-price">{formatPrice(listing.price)}</span>
                 {showSeller ? (
-                  <span className="Marketplace-card-seller">
-                    {app.translator.trans('otaikajang-marketplace.forum.index.listing_by', {
-                      username: listing.sellerName || '—',
-                    })}
-                  </span>
+                  <div className="Marketplace-card-sellerBlock">
+                    <span className="Marketplace-card-seller">
+                      {app.translator.trans('otaikajang-marketplace.forum.index.listing_by', {
+                        username: listing.sellerName || '-',
+                      })}
+                    </span>
+                    <SellerBadges
+                      groups={listing.sellerGroups}
+                      verified={listing.sellerVerified}
+                      trusted={listing.sellerTrusted}
+                    />
+                  </div>
                 ) : null}
               </div>
 

@@ -17,9 +17,11 @@ A marketplace extension for [Flarum 2.1](https://flarum.org/) that lets communit
 
 ### Marketplace
 - **Listings** with title, description, price, status (`draft`, `active`, `archived`, `sold`), and type (`digital`, `physical`, `service`, `subscription`).
-- **Forum pages:** marketplace grid (`/marketplace`), listing detail (`/marketplace/listing/:id`), create/edit form (`/marketplace/submit`, `/marketplace/listing/:id/edit`), and buyer/seller dashboard (`/marketplace/dashboard`).
+- **Gallery images:** upload up to **5 images per listing** (JPG, PNG, WEBP or GIF, up to 5 MB and 8000 px per side) from the create/edit form. The first image is used as the cover on listing cards, and the detail page shows a main image with clickable thumbnails. Images can be removed while editing; removing an image or deleting a listing also deletes its stored files. Listing images are stored publicly under `public/assets/marketplace-images` so no private S3/R2 credentials are needed.
+- **Forum pages:** marketplace grid (`/marketplace`), listing detail with gallery and seller card (`/marketplace/listing/:id`), create/edit form (`/marketplace/submit`, `/marketplace/listing/:id/edit`), buyer/seller dashboard (`/marketplace/dashboard`), and a seller's active listings on their profile (`/u/:username/marketplace`).
+- **Seller trust and profile:** admins can mark sellers as **Verified** and/or **Trusted** from **Admin → Extensions → Marketplace → Seller badges**. Those badges and the seller's visible group/rank labels appear on listing cards, listing detail seller cards, and the profile marketplace page. Every user profile sidebar includes a **Marketplace** link that opens `/u/:username/marketplace`.
 - **Visibility & permissions:** active listings are public; owners also see their drafts. Model visibility scopes and policies enforce ownership for create/update/delete and prevent purchasing your own listing. Orders are visible only to the buyer and admins.
-- **Admin dashboard:** statistics (listings, orders, completed orders, revenue), recent listings and orders, plus a **Payment environment** switch.
+- **Admin dashboard:** statistics (listings, orders, completed orders, revenue), recent listings and orders, **Seller badges** manager, and a **Payment environment** switch.
 
 ### Permissions (Admin → Permissions → Marketplace)
 
@@ -92,6 +94,8 @@ php flarum extension:enable otaikajang-marketplace
 php flarum cache:clear
 ```
 
+Make sure `public/assets/marketplace-images` is writable by the web server (it is created automatically on the first upload). If your web server blocks PHP execution in `public/assets`, keep that protection in place; only static image files are served from this directory.
+
 > You can also install it from this Git repository by adding a `vcs` repository pointing to `https://github.com/Xbeed/otaikajang-marketplace` instead of the `path` repository.
 
 ### 2. Build frontend assets (if you edit JS/LESS)
@@ -118,6 +122,8 @@ php flarum cache:clear
 5. Configure **Private storage** (endpoint, bucket, region, access key, secret key) if you serve paid downloadable files from S3/R2.
 6. In the **Auto-post listings to discussions** panel, optionally enable auto-posting and choose a primary tag plus secondary tags. Create secondary tags in Flarum first if none exist.
 7. Adjust **Admin → Permissions → Marketplace** to control who can view the marketplace, submit listings, and edit others' listings.
+8. In **Seller badges**, tick **Verified** and/or **Trusted** for sellers and click **Save badges**. Badges and visible group/rank labels are shown on the marketplace grid, listing detail pages, and each seller's profile marketplace page.
+9. Listing gallery images are public under `public/assets/marketplace-images`; keep the directory writable by the web server. Private paid downloads continue to use the separate **Private storage** settings.
 
 #### Environment variable overrides
 
@@ -144,28 +150,35 @@ The callback URL must be publicly reachable (ToyyibPay does not deliver callback
 ## Usage
 
 ### For buyers
-1. Visit `/marketplace` and open a listing.
+1. Visit `/marketplace` and open a listing. Tap the gallery thumbnails to switch images, and use the seller card to see the seller's group/rank and Verified/Trusted badges.
 2. Choose **ToyyibPay** and click **Buy now**.
    - In **Sandbox**, an order is created immediately and a **Complete sandbox payment** button appears in `/marketplace/dashboard`.
    - In **Production**, you are redirected to the ToyyibPay bill URL to pay. On completion, ToyyibPay posts to the callback URL, marks the order `completed`, and redirects back to `/marketplace/dashboard`.
 3. Completed orders show download links for attached files (15-minute presigned URLs).
 
 ### For sellers / admins
-- Publish or edit listings from `/marketplace/submit` or the listing's **Edit listing** button.
+- Publish or edit listings from `/marketplace/submit` or the listing's **Edit listing** button. Add up to five gallery images with **Add images**; use the remove buttons to delete images, and see upload limits/errors inline.
 - Track your listings, orders, and downloads in `/marketplace/dashboard`.
-- Admins manage listings, orders, payment environment, gateway credentials, and private storage from the extension's admin page.
+- Open any user's profile and click **Marketplace** (or visit `/u/{username}/marketplace`) to see that seller's active listings.
+- Admins manage listings, orders, seller badges, payment environment, gateway credentials, and private storage from the extension's admin page.
 
 ### API endpoints
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET/POST` | `/api/listings`, `/api/listings/{id}` | JSON:API listing resources (visibility scoped) |
+| `GET/POST` | `/api/listings`, `/api/listings/{id}` | JSON:API listing resources (visibility scoped); supports `userId` filter and includes seller fields (`sellerGroups`, `sellerVerified`, `sellerTrusted`) |
+| `POST` | `/api/marketplace/listings/{id}/images` | Upload 1–5 listing gallery images as multipart `images[]` (owner, moderator or admin; max 5 per listing) |
+| `DELETE` | `/api/marketplace/images/{id}` | Remove a listing gallery image and its stored file (owner, moderator or admin) |
+| `GET` | `/api/marketplace/admin/sellers` | List sellers with badges, groups and listing counts (admin only) |
+| `POST` | `/api/marketplace/admin/sellers/{id}` | Update a seller's `verified` / `trusted` badges (admin only) |
 | `GET` | `/api/orders`, `/api/orders/{id}` | Buyer/admin orders (includes `canSandboxComplete`, `paymentUrl`) |
 | `POST` | `/api/marketplace/listings/{id}/purchase` | Start a purchase; returns order + `meta.redirect_url` |
 | `POST` | `/api/marketplace/orders/{id}/sandbox-complete` | Complete a simulated sandbox payment (blocked in production) |
 | `POST` | `/api/marketplace/webhooks/{method}` | Payment callbacks/webhooks (CSRF-exempt, signature-verified) |
 | `GET` | `/api/marketplace/orders/{id}/downloads` | Files available for a completed order |
 | `GET` | `/api/marketplace/downloads/{id}` | Presigned download URL for an owned file |
+
+Listing JSON:API resources also expose `files` (with `isListingImage` and public `url`), and `UserResource` exposes `marketplaceVerified`, `marketplaceTrusted`, and `marketplaceGroups`.
 
 ## Security notes
 

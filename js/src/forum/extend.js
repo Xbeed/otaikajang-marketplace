@@ -3,6 +3,7 @@ import MarketplacePage from './components/MarketplacePage';
 import ListingDetailPage from './components/ListingDetailPage';
 import ListingFormPage from './components/ListingFormPage';
 import DashboardPage from './components/DashboardPage';
+import UserMarketplacePage from './components/UserMarketplacePage';
 
 export default [
   new Extend.Routes()
@@ -10,5 +11,6 @@ export default [
     .add('marketplace.submit', '/marketplace/submit', ListingFormPage)
     .add('marketplace.dashboard', '/marketplace/dashboard', DashboardPage)
     .add('marketplace.listing.edit', '/marketplace/listing/:id/edit', ListingFormPage)
-    .add('marketplace.listing', '/marketplace/listing/:id', ListingDetailPage),
+    .add('marketplace.listing', '/marketplace/listing/:id', ListingDetailPage)
+    .add('user.marketplace', '/u/:username/marketplace', UserMarketplacePage),
 ];

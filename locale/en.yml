@@ -4,8 +4,8 @@ otaikajang-marketplace:
       marketplace_link: Marketplace
     index:
       title: Marketplace
-      subtitle: Browse items listed by the community.
-      sell_button: Sell an item
+      subtitle: Discover digital goods, services, physical items and subscriptions from the community.
+      sell_button: Create a listing
       dashboard_button: My dashboard
       loading: Loading listings...
       empty: No listings have been published yet.
@@ -38,9 +38,14 @@ otaikajang-marketplace:
       type_label: Type
       status_label: Status
       seller_label: Seller
+      seller_title: About the seller
+      verified_badge: Verified seller
+      trusted_badge: Trusted seller
+      seller_since: Member since {date}
+      seller_listings_link: View seller's listings
       listed_label: Listed
       files_label: Included files
-      no_files: No files attached.
+      no_files: No downloadable files attached.
       purchase_title: Purchase
       payment_method_label: Payment method
       pay_toyyibpay: ToyyibPay (sandbox)
@@ -57,12 +62,22 @@ otaikajang-marketplace:
       purchase_error: Unable to start the purchase.
       deleted_success: Listing deleted.
     form:
-      create_title: Sell an item
+      create_title: Create a listing
       edit_title: Edit listing
       title_label: Title
-      title_placeholder: What are you selling?
+      title_placeholder: What are you offering?
       description_label: Description
-      description_placeholder: Describe your item in detail.
+      description_placeholder: Describe your offering in detail, including what buyers will receive.
+      images_label: Listing images
+      images_help: Upload up to {max} images (JPG, PNG, WEBP or GIF, 5 MB each). The first image is used as the cover photo.
+      add_images_button: Add images
+      remove_image: Remove image
+      images_count: '{count} of {max} images selected'
+      image_limit_reached: You can upload up to {max} images per listing.
+      image_invalid_type: Images must be JPG, PNG, WEBP or GIF files.
+      image_too_large: Each image must be 5 MB or smaller.
+      image_upload_failed: The listing was saved, but the images could not be uploaded. Please try again from the edit page.
+      image_remove_failed: Unable to remove this image. Please try again.
       price_label: Price
       type_label: Type
       status_label: Status
@@ -77,8 +92,9 @@ otaikajang-marketplace:
       submit_create: Publish listing
       submit_edit: Save changes
       saving: Saving...
+      uploading_images: Uploading images...
       cancel: Cancel
-      login_required: You need to log in to sell an item.
+      login_required: You need to log in to create a listing.
       permission_denied_submit: You do not have permission to submit new listings.
       login_button: Log in
       load_error: Unable to load this listing.
@@ -87,7 +103,7 @@ otaikajang-marketplace:
     dashboard:
       title: My dashboard
       subtitle: Manage your listings, orders and downloads.
-      sell_button: Sell an item
+      sell_button: Create a listing
       login_required: Log in to view your dashboard.
       login_button: Log in
       loading: Loading dashboard...
@@ -116,9 +132,15 @@ otaikajang-marketplace:
       download_button: Download
       preparing_download: Preparing download...
       download_error: Unable to create a download link.
+    user_marketplace:
+      nav_link: Marketplace
+      heading: Marketplace listings
+      subtitle: Active listings from {username}
+      empty: This seller has no active listings yet.
+      load_error: Unable to load this seller's listings right now.
   admin:
     page_title: Marketplace dashboard
-    page_description: Manage marketplace listings, orders, payment environment and private storage.
+    page_description: Manage marketplace listings, orders, seller badges, payment environment and private storage.
     environment:
       title: Payment environment
       help: Choose whether ToyyibPay uses simulated sandbox payments or the live gateway. Changes apply to new purchases immediately.
@@ -145,6 +167,18 @@ otaikajang-marketplace:
       missing_primary_tag: Select a primary tag before enabling auto-posting.
       save_button: Save auto-post settings
       saved: Auto-post settings updated.
+    seller_badges:
+      title: Seller badges
+      help: Mark sellers as Verified or Trusted to give buyers more confidence. Badges and group ranks appear on listings and seller profiles.
+      username: Seller
+      groups: Group / rank
+      listings: Listings
+      verified: Verified
+      trusted: Trusted
+      save_button: Save badges
+      saving: Saving...
+      saved: Seller badges updated.
+      no_sellers: No marketplace sellers yet.
     permissions:
       view_marketplace: View marketplace and listings
       submit_listing: Submit new marketplace listings

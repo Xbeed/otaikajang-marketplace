@@ -41,7 +41,7 @@ export default class MarketplacePage extends Page {
 
     try {
       const query = new URLSearchParams();
-      query.set('include', 'user');
+      query.set('include', 'user,files');
       query.set('sort', '-createdAt');
       query.set('page[limit]', String(this.limit));
       query.set('page[number]', String(this.page));

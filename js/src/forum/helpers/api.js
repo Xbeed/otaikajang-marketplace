@@ -65,6 +65,10 @@ export function parseListing(resource, included = {}) {
   const attributes = resource.attributes || {};
   const userId = resource.relationships?.user?.data?.id ?? null;
   const user = userId !== null ? included[`users:${userId}`] : null;
+  const files = (resource.relationships?.files?.data || [])
+    .map((reference) => included[`files:${reference.id}`])
+    .filter(Boolean)
+    .map(parseFileResource);
 
   return {
     id: resource.id,
@@ -83,7 +87,15 @@ export function parseListing(resource, included = {}) {
     canPurchase: !!attributes.canPurchase,
     hasPurchased: !!attributes.hasPurchased,
     userId: userId !== null ? String(userId) : null,
-    sellerName: user?.attributes?.username || null,
+    sellerName: attributes.sellerName || user?.attributes?.username || null,
+    sellerSlug: attributes.sellerSlug || user?.attributes?.slug || user?.attributes?.username || null,
+    sellerAvatarUrl: attributes.sellerAvatarUrl || user?.attributes?.avatarUrl || null,
+    sellerGroups: Array.isArray(attributes.sellerGroups) ? attributes.sellerGroups : [],
+    sellerVerified: !!attributes.sellerVerified,
+    sellerTrusted: !!attributes.sellerTrusted,
+    sellerJoinedAt: attributes.sellerJoinedAt || null,
+    images: files.filter((file) => file.isListingImage && file.url),
+    attachedFiles: files.filter((file) => !file.isListingImage),
   };
 }
 
@@ -114,6 +126,8 @@ export function parseFileResource(resource) {
     mimeType: attributes.mimeType || null,
     size: Number(attributes.size ?? 0),
     isPrimary: !!attributes.isPrimary,
+    isListingImage: !!attributes.isListingImage,
+    url: attributes.url || null,
     listingId: resource.relationships?.listing?.data?.id ?? null,
   };
 }
