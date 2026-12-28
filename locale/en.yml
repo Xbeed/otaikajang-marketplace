@@ -147,6 +147,7 @@ otaikajang-marketplace:
       environment: Payment environment
       auto_post: Auto-Post
       overview: Overview
+      storage: Private Storage
     environment:
       title: Payment environment
       help: Choose whether ToyyibPay uses simulated sandbox payments or the live gateway. Changes apply to new purchases immediately.

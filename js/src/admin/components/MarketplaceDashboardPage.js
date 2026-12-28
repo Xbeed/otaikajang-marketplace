@@ -8,9 +8,6 @@ export default class MarketplaceDashboardPage extends ExtensionPage {
         <div className="container">
           <MarketplaceAdminDashboard />
         </div>
-        <div className="ExtensionPage-settings">
-          <div className="container">{this.settingsForm(null)}</div>
-        </div>
       </div>
     );
   }

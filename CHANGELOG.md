@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.4] - 2026-12-28
+
+### Changed
+- Moved ToyyibPay and payment configuration into the dedicated Payment Environment tab.
+- Moved S3-compatible private storage configuration into its own Private Storage tab.
+- Removed duplicate Payment Environment and Private Storage settings from the other admin sections.
+
 ## [1.2.3] - 2026-12-27
 
 ### Added

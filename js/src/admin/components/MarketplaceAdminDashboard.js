@@ -52,6 +52,23 @@ export default class MarketplaceAdminDashboard extends Component {
     this.environmentError = null;
     this.environmentSaved = false;
     this.selectedEnvironment = this.currentEnvironment();
+    this.settingsDraft = {
+      marketplace_toyyibpay_user_secret_key: String(app.data.settings?.marketplace_toyyibpay_user_secret_key || ''),
+      marketplace_toyyibpay_category_code: String(app.data.settings?.marketplace_toyyibpay_category_code || ''),
+      marketplace_toyyibpay_use_dev_gateway: !!app.data.settings?.marketplace_toyyibpay_use_dev_gateway,
+      chip_sandbox_mode: !!app.data.settings?.chip_sandbox_mode,
+      marketplace_toyyibpay_webhook_secret: String(app.data.settings?.marketplace_toyyibpay_webhook_secret || ''),
+      marketplace_chip_webhook_secret: String(app.data.settings?.marketplace_chip_webhook_secret || ''),
+      marketplace_currency: String(app.data.settings?.marketplace_currency || 'MYR'),
+      marketplace_storage_endpoint: String(app.data.settings?.marketplace_storage_endpoint || ''),
+      marketplace_storage_bucket: String(app.data.settings?.marketplace_storage_bucket || ''),
+      marketplace_storage_region: String(app.data.settings?.marketplace_storage_region || 'auto'),
+      marketplace_storage_access_key: String(app.data.settings?.marketplace_storage_access_key || ''),
+      marketplace_storage_secret_key: String(app.data.settings?.marketplace_storage_secret_key || ''),
+    };
+    this.settingsSaving = false;
+    this.settingsSaved = false;
+    this.settingsError = null;
     this.tags = [];
     this.autoPost = this.currentAutoPostSettings();
     this.savingAutoPost = false;
@@ -562,6 +579,65 @@ export default class MarketplaceAdminDashboard extends Component {
             {app.translator.trans('otaikajang-marketplace.admin.environment.missing_credentials')}
           </Alert>
         ) : null}
+        {this.settingsPanel('payment')}
+      </section>
+    );
+  }
+
+  async saveSettings() {
+    if (this.settingsSaving) return;
+    this.settingsSaving = true;
+    this.settingsSaved = false;
+    this.settingsError = null;
+    try {
+      await app.request({ method: 'POST', url: apiUrl() + '/settings', body: this.settingsDraft });
+      Object.assign(app.data.settings, this.settingsDraft);
+      this.settingsSaved = true;
+    } catch (error) {
+      this.settingsError = error;
+    } finally {
+      this.settingsSaving = false;
+      m.redraw();
+    }
+  }
+
+  settingsPanel(kind) {
+    const payment = kind === 'payment';
+    const fields = payment
+      ? [
+          ['marketplace_toyyibpay_user_secret_key', 'ToyyibPay user secret key', 'API user secret key used to create bills and verify callbacks.', 'password'],
+          ['marketplace_toyyibpay_category_code', 'ToyyibPay category code', 'Category code belonging to the ToyyibPay account.', 'text'],
+          ['marketplace_toyyibpay_webhook_secret', 'ToyyibPay webhook secret', 'HMAC-SHA256 secret used to verify callbacks.', 'password'],
+          ['marketplace_chip_webhook_secret', 'CHIP webhook secret', 'HMAC-SHA256 secret used to verify CHIP callbacks.', 'password'],
+          ['marketplace_currency', 'Store currency', 'Currency code shown next to listing prices.', 'text'],
+        ]
+      : [
+          ['marketplace_storage_endpoint', 'Endpoint', 'S3-compatible endpoint URL for private storage.', 'text'],
+          ['marketplace_storage_bucket', 'Bucket', 'Private S3 or R2 bucket name.', 'text'],
+          ['marketplace_storage_region', 'Region', 'Signing region, or auto for Cloudflare R2.', 'text'],
+          ['marketplace_storage_access_key', 'Access key ID', 'Access key for the private bucket.', 'text'],
+          ['marketplace_storage_secret_key', 'Secret access key', 'Secret key for the private bucket.', 'password'],
+        ];
+
+    return (
+      <section className="MarketplaceAdminPanel MarketplaceSettingsPanel">
+        <div className="MarketplaceEnvironmentPanel-header">
+          <div>
+            <h3><i className={payment ? 'fas fa-credit-card' : 'fas fa-lock'} /> {payment ? 'Payment Environment settings' : 'Private Storage settings'}</h3>
+            <p className="helpText">{payment ? 'Configure gateway credentials and payment-related defaults.' : 'Configure private S3-compatible storage for paid downloads.'}</p>
+          </div>
+        </div>
+        {fields.map(([key, label, help, type]) => (
+          <div className="Form-group MarketplaceSettingsPanel-field" key={key}>
+            <label for={`marketplace-setting-${key}`}>{label}</label>
+            <input id={`marketplace-setting-${key}`} className="FormControl" type={type} value={this.settingsDraft[key]} oninput={(event) => { this.settingsDraft[key] = event.target.value; this.settingsSaved = false; }} />
+            <p className="helpText">{help}</p>
+          </div>
+        ))}
+        {payment ? <div className="MarketplaceSettingsPanel-toggle"><label><input type="checkbox" checked={this.settingsDraft.marketplace_toyyibpay_use_dev_gateway} onchange={(event) => { this.settingsDraft.marketplace_toyyibpay_use_dev_gateway = event.target.checked; this.settingsSaved = false; }} /> Use ToyyibPay dev/test gateway</label><label><input type="checkbox" checked={this.settingsDraft.chip_sandbox_mode} onchange={(event) => { this.settingsDraft.chip_sandbox_mode = event.target.checked; this.settingsSaved = false; }} /> CHIP sandbox mode</label></div> : null}
+        <div className="MarketplaceEnvironmentPanel-actions"><Button className="Button Button--primary" loading={this.settingsSaving} disabled={this.settingsSaving} onclick={() => this.saveSettings()}>Save settings</Button></div>
+        {this.settingsSaved ? <Alert type="success" dismissible={false}>Settings saved.</Alert> : null}
+        {this.settingsError ? <Alert type="error" dismissible={false}>{errorText(this.settingsError)}</Alert> : null}
       </section>
     );
   }
@@ -665,6 +741,7 @@ export default class MarketplaceAdminDashboard extends Component {
       ['overview', 'tabs.overview'],
       ['environment', 'tabs.environment'],
       ['auto_post', 'tabs.auto_post'],
+      ['storage', 'tabs.storage'],
       ['seller_badges', 'tabs.seller_badges'],
     ];
 
@@ -861,6 +938,7 @@ export default class MarketplaceAdminDashboard extends Component {
           ? this.tabPanel('environment', this.environmentPanel())
           : null}
         {this.activeTab === 'auto_post' ? this.tabPanel('auto_post', this.autoPostPanel()) : null}
+        {this.activeTab === 'storage' ? this.tabPanel('storage', this.settingsPanel('storage')) : null}
         {this.activeTab === 'overview' ? this.tabPanel('overview', this.overviewPanel()) : null}
       </div>
     );
