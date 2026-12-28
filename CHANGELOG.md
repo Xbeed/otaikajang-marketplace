@@ -1,5 +1,16 @@
 # Changelog
 
+## [1.2.3] - 2026-12-27
+
+### Added
+- Reordered the Marketplace admin dashboard so Overview opens first and Seller Badges is the final tab.
+- Added Overview monitoring cards for active listings, pending orders, seller count, environment, auto-post status and latest activity.
+- Renamed the extension settings section to Payment Environment and clarified Private Storage as its own section.
+- Improved automatic forum posts with Markdown structure, Font Awesome icons, seller and status details, and a prominent marketplace link.
+
+### Security
+- Sanitized listing titles and descriptions used in generated forum posts.
+
 ## [1.2.0] - 2026-12-24
 
 ### Added

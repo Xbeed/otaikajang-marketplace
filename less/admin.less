@@ -72,6 +72,22 @@
   }
 }
 
+.MarketplaceAdminMonitoring {
+  margin-bottom: 18px;
+
+  h3 i { margin-right: 6px; color: @mp-admin-accent; }
+
+  &-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 10px;
+
+    div { padding: 10px 12px; background: var(--control-bg); border-radius: 7px; color: var(--muted-color); }
+    i { width: 18px; color: @mp-admin-accent; }
+    strong { display: block; margin: 4px 0 0 24px; color: var(--text-color); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+}
+
 .MarketplaceStat {
   display: flex;
   flex-direction: column;

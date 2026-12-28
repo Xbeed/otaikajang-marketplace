@@ -47,7 +47,7 @@ export default class MarketplaceAdminDashboard extends Component {
 
     this.loading = true;
     this.error = null;
-    this.activeTab = 'seller_badges';
+    this.activeTab = 'overview';
     this.savingEnvironment = false;
     this.environmentError = null;
     this.environmentSaved = false;
@@ -68,6 +68,9 @@ export default class MarketplaceAdminDashboard extends Component {
       orders: 0,
       completedOrders: 0,
       revenue: 0,
+      activeListings: 0,
+      pendingOrders: 0,
+      sellerCount: 0,
     };
 
     this.load();
@@ -645,6 +648,9 @@ export default class MarketplaceAdminDashboard extends Component {
         orders: ordersPayload.meta?.page?.total ?? this.orders.length,
         completedOrders: completed.length,
         revenue: completed.reduce((sum, order) => sum + order.amount, 0),
+        activeListings: this.listings.filter((listing) => listing.status === 'active').length,
+        pendingOrders: this.orders.filter((order) => ['pending', 'processing'].includes(order.status)).length,
+        sellerCount: this.sellers.length,
       };
     } catch (error) {
       this.error = error;
@@ -656,10 +662,10 @@ export default class MarketplaceAdminDashboard extends Component {
 
   tabs() {
     const tabs = [
-      ['seller_badges', 'tabs.seller_badges'],
+      ['overview', 'tabs.overview'],
       ['environment', 'tabs.environment'],
       ['auto_post', 'tabs.auto_post'],
-      ['overview', 'tabs.overview'],
+      ['seller_badges', 'tabs.seller_badges'],
     ];
 
     return (
@@ -733,7 +739,29 @@ export default class MarketplaceAdminDashboard extends Component {
               {app.translator.trans('otaikajang-marketplace.admin.stats.revenue')}
             </span>
           </div>
+          <div className="MarketplaceStat" data-stat="active-listings">
+            <span className="MarketplaceStat-value">{this.stats.activeListings}</span>
+            <span className="MarketplaceStat-label">Active listings</span>
+          </div>
+          <div className="MarketplaceStat" data-stat="pending-orders">
+            <span className="MarketplaceStat-value">{this.stats.pendingOrders}</span>
+            <span className="MarketplaceStat-label">Pending orders</span>
+          </div>
+          <div className="MarketplaceStat" data-stat="sellers">
+            <span className="MarketplaceStat-value">{this.stats.sellerCount}</span>
+            <span className="MarketplaceStat-label">Sellers</span>
+          </div>
         </div>
+
+        <section className="MarketplaceAdminPanel MarketplaceAdminMonitoring">
+          <h3><i className="fas fa-chart-line" /> Admin monitoring</h3>
+          <div className="MarketplaceAdminMonitoring-grid">
+            <div><i className="fas fa-shield-halved" /> Environment <strong>{this.currentEnvironment() === 'production' ? 'Production' : 'Sandbox'}</strong></div>
+            <div><i className="fas fa-comments" /> Auto-post <strong>{this.autoPost.enabled ? 'Enabled' : 'Disabled'}</strong></div>
+            <div><i className="fas fa-clock" /> Latest listing <strong>{this.listings[0]?.title || '—'}</strong></div>
+            <div><i className="fas fa-receipt" /> Latest order <strong>{this.orders[0]?.listingTitle || '—'}</strong></div>
+          </div>
+        </section>
 
         <div className="MarketplaceAdminDashboard-grid">
           <section className="MarketplaceAdminPanel">

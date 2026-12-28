@@ -221,8 +221,8 @@ otaikajang-marketplace:
       method: Payment method
       created: Created
     sections:
-      payments: Payments
-      storage: Private storage
+      payments: Payment Environment
+      storage: Private Storage
     settings:
       toyyibpay_secret_key_label: ToyyibPay user secret key
       toyyibpay_secret_key_help: API user secret key from your ToyyibPay account (or dev.toyyibpay.com when using the dev gateway). Also used to verify callback hashes.

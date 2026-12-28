@@ -81,17 +81,20 @@ class AutoDiscussionPublisher
         $listingUrl = $baseUrl.'/marketplace/listing/'.$listing->id;
         $currency = (string) $this->settings->get('marketplace_currency', 'MYR');
         $label = $this->label();
-        $title = $label !== '' ? '['.$label.'] '.$listing->title : (string) $listing->title;
+        $safeTitle = trim(strip_tags((string) $listing->title)) ?: 'Marketplace listing';
+        $title = $label !== '' ? '['.$label.'] '.$safeTitle : $safeTitle;
         $title = trim(preg_replace('/\s+/u', ' ', $title) ?? $title);
         $title = mb_substr($title !== '' ? $title : 'Marketplace listing', 0, 255);
 
+        $safeDescription = trim(strip_tags((string) $listing->description)) ?: 'No description provided.';
+        $price = (float) $listing->price <= 0 ? 'Free' : $currency.' '.number_format((float) $listing->price, 2);
         $content = sprintf(
-            "### %s\n\n%s\n\n**Price:** %s %s  \n**Type:** %s  \n\n[View this listing in the marketplace](%s)",
-            $listing->title,
-            trim((string) $listing->description) ?: 'No description provided.',
-            $currency,
-            number_format((float) $listing->price, 2),
+            "# <i class=\"fas fa-store\"></i> %s\n\n%s\n\n---\n\n<i class=\"fas fa-tag\"></i> **Price**  \n%s\n\n<i class=\"fas fa-box\"></i> **Type**  \n%s\n\n<i class=\"fas fa-user\"></i> **Seller**  \n%s\n\n<i class=\"fas fa-circle-check\"></i> **Status**  \nAvailable\n\n[<i class=\"fas fa-cart-shopping\"></i> View listing and purchase](%s)\n\n<i class=\"fas fa-comments\"></i> Questions are welcome in this discussion.",
+            $safeTitle,
+            $safeDescription,
+            $price,
             ucfirst((string) $listing->type),
+            trim((string) ($actor->display_name ?: $actor->username)),
             $listingUrl
         );
 
